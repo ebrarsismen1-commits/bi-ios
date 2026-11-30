@@ -36,6 +36,11 @@ final class FakeBackend: Backend {
         profiles[uid, default: Profile()].displayName = name
     }
 
+    func completeOnboarding(uid: String, name: String, interests: [Interest], goal: PrimaryGoal) async throws {
+        try check()
+        profiles[uid] = Profile(displayName: name, interests: interests, primaryGoal: goal, onboardingCompleted: true)
+    }
+
     func consent(uid: String) async throws -> Consent? {
         try check()
         return consents[uid]

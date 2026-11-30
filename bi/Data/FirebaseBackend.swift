@@ -34,8 +34,17 @@ struct FirebaseBackend: Backend {
 
     func profile(uid: String) async throws -> Profile? {
         let snapshot = try await user(uid).getDocument()
-        guard let data = snapshot.data() else { return nil }
-        return Profile(displayName: data["displayName"] as? String)
+        return snapshot.data().map(Profile.init(data:))
+    }
+
+    /// The rules accept the move to completed once, with the server's time, a name, an interest and a goal.
+    func completeOnboarding(uid: String, name: String, interests: [Interest], goal: PrimaryGoal) async throws {
+        try await user(uid).updateData([
+            "displayName": name,
+            "preferences": ["interests": interests.map(\.rawValue), "primaryGoal": goal.rawValue],
+            "onboarding": ["completed": true, "completedAt": FieldValue.serverTimestamp()],
+            "updatedAt": FieldValue.serverTimestamp(),
+        ])
     }
 
     func saveDisplayName(uid: String, name: String) async throws {

@@ -8,6 +8,8 @@ final class AccountModel {
     enum Gate: Equatable {
         case loading
         case needsConsent
+        /// Consent is given but the first questions are not answered yet.
+        case needsOnboarding
         case ready
         case failed
     }
@@ -36,10 +38,30 @@ final class AccountModel {
             try await backend.ensureProfile(uid: user.id, email: user.email ?? "")
             profile = try await backend.profile(uid: user.id) ?? Profile()
             consent = try await backend.consent(uid: user.id)
-            gate = consent?.healthData == true ? .ready : .needsConsent
+            gate = openGate
         } catch {
             gate = .failed
         }
+    }
+
+    /// Consent comes first; then the first questions, once.
+    private var openGate: Gate {
+        guard consent?.healthData == true else { return .needsConsent }
+        return profile.onboardingCompleted ? .ready : .needsOnboarding
+    }
+
+    /// Saves the first answers. The app opens when `enterApp()` is called, so the last page can be shown.
+    func completeOnboarding(_ answers: OnboardingAnswers) async -> Bool {
+        guard answers.isComplete, let goal = answers.goal else { return false }
+        await save {
+            try await backend.completeOnboarding(uid: user.id, name: answers.trimmedName, interests: answers.orderedInterests, goal: goal)
+            profile = Profile(displayName: answers.trimmedName, interests: answers.orderedInterests, primaryGoal: goal, onboardingCompleted: true)
+        }
+        return profile.onboardingCompleted
+    }
+
+    func enterApp() {
+        gate = openGate
     }
 
     func giveConsent() async {
@@ -73,7 +95,7 @@ final class AccountModel {
         await save {
             try await backend.saveConsent(uid: user.id, next)
             consent = next
-            gate = healthData ? .ready : .needsConsent
+            gate = openGate
         }
     }
 

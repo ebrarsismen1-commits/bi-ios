@@ -17,6 +17,8 @@ protocol Backend {
     func ensureProfile(uid: String, email: String) async throws
     func profile(uid: String) async throws -> Profile?
     func saveDisplayName(uid: String, name: String) async throws
+    /// Saves the first answers and marks onboarding done, in one write. It cannot be undone.
+    func completeOnboarding(uid: String, name: String, interests: [Interest], goal: PrimaryGoal) async throws
     /// nil when the person has not answered yet.
     func consent(uid: String) async throws -> Consent?
     func saveConsent(uid: String, _ consent: Consent) async throws

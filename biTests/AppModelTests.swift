@@ -199,7 +199,7 @@ struct AccountModelTests {
         let account = AccountModel(user: user, backend: backend)
         await account.load()
         await account.giveConsent()
-        #expect(account.gate == .ready)
+        #expect(account.gate == .needsOnboarding)
         #expect(backend.consents["u"] == Consent(healthData: true, aiTransfer: false))
         await account.withdrawConsent()
         #expect(account.gate == .needsConsent)
@@ -209,9 +209,63 @@ struct AccountModelTests {
     @Test func anEarlierConsentOpensTheAppDirectly() async {
         let backend = FakeBackend()
         backend.consents["u"] = Consent(healthData: true, aiTransfer: true)
+        backend.profiles["u"] = Profile(displayName: "Ada", interests: [.sleep], primaryGoal: .betterSleep, onboardingCompleted: true)
         let account = AccountModel(user: user, backend: backend)
         await account.load()
         #expect(account.gate == .ready)
+    }
+
+    @Test func theFirstQuestionsAreAskedOnceAfterConsent() async {
+        let backend = FakeBackend()
+        backend.consents["u"] = Consent(healthData: true, aiTransfer: false)
+        let account = AccountModel(user: user, backend: backend)
+        await account.load()
+        #expect(account.gate == .needsOnboarding)
+
+        var answers = OnboardingAnswers(name: "  Ada  ", interests: [.sleep, .nutrition], goal: .betterSleep)
+        #expect(await account.completeOnboarding(answers))
+        // The last page is still showing; the app opens when the person continues.
+        #expect(account.gate == .needsOnboarding)
+        account.enterApp()
+        #expect(account.gate == .ready)
+        #expect(backend.profiles["u"] == Profile(displayName: "Ada", interests: [.nutrition, .sleep], primaryGoal: .betterSleep, onboardingCompleted: true))
+
+        answers.goal = nil
+        #expect(await !AccountModel(user: user, backend: FakeBackend()).completeOnboarding(answers))
+    }
+
+    @Test func answersNeedANameAnInterestAndAGoal() {
+        var answers = OnboardingAnswers()
+        #expect(!answers.isComplete)
+        answers.name = "   "
+        answers.interests = [.movement]
+        answers.goal = .moreEnergy
+        #expect(!answers.isComplete)
+        answers.name = String(repeating: "a", count: 80)
+        #expect(answers.isComplete)
+        #expect(answers.trimmedName.count == 50)
+    }
+
+    @Test func aFailedSaveKeepsTheQuestionsOpen() async {
+        let backend = FakeBackend()
+        backend.consents["u"] = Consent(healthData: true, aiTransfer: false)
+        let account = AccountModel(user: user, backend: backend)
+        await account.load()
+        backend.fails = true
+        #expect(await !account.completeOnboarding(OnboardingAnswers(name: "Ada", interests: [.sleep], goal: .betterSleep)))
+        #expect(account.saveFailed)
+        account.enterApp()
+        #expect(account.gate == .needsOnboarding)
+    }
+
+    @Test func aProfileReadsTheBackendsFieldNames() {
+        let profile = Profile(data: [
+            "displayName": "Ada",
+            "preferences": ["interests": ["sleep", "mental_wellbeing", "unknown"], "primaryGoal": "manage_stress"],
+            "onboarding": ["completed": true],
+        ])
+        #expect(profile == Profile(displayName: "Ada", interests: [.sleep, .mentalWellbeing], primaryGoal: .manageStress, onboardingCompleted: true))
+        #expect(Profile(data: ["onboarding": ["completed": false]]) == Profile())
     }
 
     @Test func anUnreachableServerAsksToTryAgain() async {

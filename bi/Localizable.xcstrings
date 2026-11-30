@@ -41,6 +41,26 @@
         }
       }
     },
+    "A few quick questions help bi’ understand what matters to you. It takes less than a minute, and you can change your answers later." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birkaç kısa soru, bi’nin senin için önemli olanı anlamasına yardımcı olur. Bir dakikadan kısa sürer; yanıtlarını daha sonra değiştirebilirsin."
+          }
+        }
+      }
+    },
+    "A more balanced life" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha dengeli bir yaşam"
+          }
+        }
+      }
+    },
     "A more intelligent you." : {
       "localizations" : {
         "tr" : {
@@ -57,6 +77,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güneş, kıvrımlı yol ve bitkiden oluşan sade illüstrasyon"
+          }
+        }
+      }
+    },
+    "About you" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seni tanıyalım"
           }
         }
       }
@@ -104,6 +134,16 @@
         }
       }
     },
+    "All set" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazırsın"
+          }
+        }
+      }
+    },
     "An account with this email already exists. Try signing in instead." : {
       "localizations" : {
         "tr" : {
@@ -144,6 +184,16 @@
         }
       }
     },
+    "Back" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri"
+          }
+        }
+      }
+    },
     "Back to sign in" : {
       "localizations" : {
         "tr" : {
@@ -160,6 +210,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kahvaltı"
+          }
+        }
+      }
+    },
+    "Build healthier habits" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha sağlıklı alışkanlıklar kur"
           }
         }
       }
@@ -214,6 +274,16 @@
         }
       }
     },
+    "Choose as many as you like." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstediğin kadar seçebilirsin."
+          }
+        }
+      }
+    },
     "Coins" : {
       "localizations" : {
         "tr" : {
@@ -240,6 +310,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onay"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam et"
           }
         }
       }
@@ -334,6 +414,16 @@
         }
       }
     },
+    "Enter bi’" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’ye gir"
+          }
+        }
+      }
+    },
     "Enter your email address." : {
       "localizations" : {
         "tr" : {
@@ -384,12 +474,32 @@
         }
       }
     },
+    "Feel more energetic" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha enerjik hisset"
+          }
+        }
+      }
+    },
     "Forgot your password?" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şifreni mi unuttun?"
+          }
+        }
+      }
+    },
+    "General Wellbeing" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genel iyilik"
           }
         }
       }
@@ -504,12 +614,32 @@
         }
       }
     },
+    "Improve my nutrition" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beslenmemi iyileştir"
+          }
+        }
+      }
+    },
     "Insights" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "İçgörüler"
+          }
+        }
+      }
+    },
+    "Interests" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlgi alanları"
           }
         }
       }
@@ -584,6 +714,26 @@
         }
       }
     },
+    "Let’s begin" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlayalım"
+          }
+        }
+      }
+    },
+    "Let’s make bi’ yours." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’yi sana özel kılalım."
+          }
+        }
+      }
+    },
     "Lower than before" : {
       "localizations" : {
         "tr" : {
@@ -614,6 +764,16 @@
         }
       }
     },
+    "Manage stress" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stresi yönet"
+          }
+        }
+      }
+    },
     "Meal" : {
       "localizations" : {
         "tr" : {
@@ -630,6 +790,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öğünler"
+          }
+        }
+      }
+    },
+    "Mind & Mental Health" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zihin ve ruh sağlığı"
           }
         }
       }
@@ -674,6 +844,16 @@
         }
       }
     },
+    "Movement" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hareket"
+          }
+        }
+      }
+    },
     "Not logged yet" : {
       "localizations" : {
         "tr" : {
@@ -700,6 +880,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şu an önerecek bir şey yok."
+          }
+        }
+      }
+    },
+    "Nutrition" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beslenme"
           }
         }
       }
@@ -740,6 +930,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şifre"
+          }
+        }
+      }
+    },
+    "Pick one. You can change it anytime." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birini seç. İstediğin zaman değiştirebilirsin."
           }
         }
       }
@@ -804,12 +1004,32 @@
         }
       }
     },
+    "Routine & Productivity" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rutin ve üretkenlik"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydet"
+          }
+        }
+      }
+    },
+    "Selected" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçili"
           }
         }
       }
@@ -884,6 +1104,16 @@
         }
       }
     },
+    "Sleep better" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha iyi uyu"
+          }
+        }
+      }
+    },
     "Sleep quality" : {
       "localizations" : {
         "tr" : {
@@ -920,6 +1150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir sorun oluştu. Lütfen tekrar dene."
+          }
+        }
+      }
+    },
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adım %lld / %lld"
           }
         }
       }
@@ -1154,6 +1394,16 @@
         }
       }
     },
+    "Welcome" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoş geldin"
+          }
+        }
+      }
+    },
     "Welcome back." : {
       "localizations" : {
         "tr" : {
@@ -1180,6 +1430,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ne yedin?"
+          }
+        }
+      }
+    },
+    "What matters most right now?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu an senin için en önemlisi ne?"
+          }
+        }
+      }
+    },
+    "What should we call you?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sana nasıl seslenelim?"
+          }
+        }
+      }
+    },
+    "What would you like to focus on?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neye odaklanmak istersin?"
           }
         }
       }
@@ -1254,6 +1534,16 @@
         }
       }
     },
+    "Your goal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin"
+          }
+        }
+      }
+    },
     "Your island is waiting" : {
       "localizations" : {
         "tr" : {
@@ -1324,6 +1614,16 @@
         }
       }
     },
+    "You’re ready, %@." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazırsın, %@."
+          }
+        }
+      }
+    },
     "bi’ doesn’t have enough check-ins yet to see your rhythm clearly. Whenever it suits you, a check-in helps bi’ get to know you." : {
       "localizations" : {
         "tr" : {
@@ -1360,6 +1660,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bi’nin biraz daha veriye ihtiyacı var"
+          }
+        }
+      }
+    },
+    "bi’ will start small and learn what works for you, one day at a time." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’ küçük adımlarla başlayacak ve sana iyi geleni gün be gün öğrenecek."
           }
         }
       }

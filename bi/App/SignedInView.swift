@@ -34,6 +34,8 @@ struct SignedInView: View {
                 .background(Theme.background)
             case .needsConsent:
                 ConsentView()
+            case .needsOnboarding:
+                OnboardingView()
             case .ready:
                 tabs
                     .onAppear { today.start() }

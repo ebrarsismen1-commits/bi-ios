@@ -169,9 +169,67 @@ nonisolated struct Island: Equatable, Sendable {
     }
 }
 
+/// What the person wants bi’ to pay attention to. The raw values are the backend's and never change.
+nonisolated enum Interest: String, CaseIterable, Sendable {
+    case nutrition
+    case mentalWellbeing = "mental_wellbeing"
+    case sleep
+    case movement
+    case routine
+    case generalWellbeing = "general_wellbeing"
+}
+
+/// The one goal the person picked as most important.
+nonisolated enum PrimaryGoal: String, CaseIterable, Sendable {
+    case moreEnergy = "more_energy"
+    case healthierHabits = "healthier_habits"
+    case betterNutrition = "better_nutrition"
+    case betterSleep = "better_sleep"
+    case manageStress = "manage_stress"
+    case balancedLife = "balanced_life"
+}
+
 /// The part of `users/{uid}` this app shows.
 nonisolated struct Profile: Equatable, Sendable {
     var displayName: String?
+    var interests: [Interest] = []
+    var primaryGoal: PrimaryGoal?
+    /// The first questions were answered. It never goes back to false.
+    var onboardingCompleted = false
+
+    init(displayName: String? = nil, interests: [Interest] = [], primaryGoal: PrimaryGoal? = nil, onboardingCompleted: Bool = false) {
+        self.displayName = displayName
+        self.interests = interests
+        self.primaryGoal = primaryGoal
+        self.onboardingCompleted = onboardingCompleted
+    }
+
+    init(data: [String: Any]) {
+        let preferences = data["preferences"] as? [String: Any]
+        displayName = data["displayName"] as? String
+        interests = (preferences?["interests"] as? [String] ?? []).compactMap(Interest.init(rawValue:))
+        primaryGoal = (preferences?["primaryGoal"] as? String).flatMap(PrimaryGoal.init(rawValue:))
+        onboardingCompleted = (data["onboarding"] as? [String: Any])?["completed"] as? Bool == true
+    }
+}
+
+/// The answers to the first questions, while they are being given.
+nonisolated struct OnboardingAnswers: Equatable, Sendable {
+    static let maxNameLength = 50
+
+    var name = ""
+    var interests: Set<Interest> = []
+    var goal: PrimaryGoal?
+
+    var trimmedName: String {
+        String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxNameLength))
+    }
+
+    /// In the backend's order, so the saved list is the same however they were tapped.
+    var orderedInterests: [Interest] { Interest.allCases.filter(interests.contains) }
+
+    /// The backend completes onboarding only with a name, at least one interest and a goal.
+    var isComplete: Bool { !trimmedName.isEmpty && !interests.isEmpty && goal != nil }
 }
 
 /// `users/{uid}/consent/current`: explicit consent, asked per purpose.
