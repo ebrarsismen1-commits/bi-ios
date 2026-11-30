@@ -50,5 +50,11 @@ enum Theme {
 
     enum Radius {
         static let card: CGFloat = 18
+        static let control: CGFloat = 14
+    }
+
+    enum Size {
+        /// Height of text fields and filled buttons.
+        static let control: CGFloat = 52
     }
 }

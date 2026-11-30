@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B10000000000000000000021 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = B1000000000000000000001E /* FirebaseAuth */; };
+		B10000000000000000000020 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = B1000000000000000000001D /* FirebaseCore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		B1000000000000000000000B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -39,6 +44,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B10000000000000000000021 /* FirebaseAuth in Frameworks */,
+				B10000000000000000000020 /* FirebaseCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -90,6 +97,8 @@
 			);
 			name = bi;
 			packageProductDependencies = (
+				B1000000000000000000001E /* FirebaseAuth */,
+				B1000000000000000000001D /* FirebaseCore */,
 			);
 			productName = bi;
 			productReference = B10000000000000000000002 /* bi.app */;
@@ -147,6 +156,9 @@
 			);
 			mainGroup = B10000000000000000000004;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B1000000000000000000001C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B10000000000000000000009 /* Products */;
 			projectDirPath = "";
@@ -368,6 +380,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B1000000000000000000001C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B1000000000000000000001E /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B1000000000000000000001C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		B1000000000000000000001D /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B1000000000000000000001C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = B10000000000000000000001 /* Project object */;
 }

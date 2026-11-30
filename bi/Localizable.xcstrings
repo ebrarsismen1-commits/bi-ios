@@ -9,9 +9,74 @@
         "tr" : { "stringUnit" : { "state" : "translated", "value" : "Günlük ekranlar bitince Ada burada açılacak." } }
       }
     },
+    "An account with this email already exists. Try signing in instead." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu e-postayla bir hesap zaten var. Giriş yapmayı dene." } }
+      }
+    },
+    "At least 8 characters" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "En az 8 karakter" } }
+      }
+    },
+    "bi’ is not set up yet" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "bi’ henüz kurulmadı" } }
+      }
+    },
+    "By continuing, you agree to bi’s Terms and Privacy Policy." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Devam ederek bi’nin Koşullar ve Gizlilik Politikası'nı kabul etmiş olursun." } }
+      }
+    },
+    "Check your inbox and spam folder." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Gelen kutunu ve spam klasörünü kontrol et." } }
+      }
+    },
     "Check-in" : {
       "localizations" : {
         "tr" : { "stringUnit" : { "state" : "translated", "value" : "Günlük kayıt" } }
+      }
+    },
+    "Create account" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hesap oluştur" } }
+      }
+    },
+    "Create an account" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hesap oluştur" } }
+      }
+    },
+    "Create your account" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hesabını oluştur" } }
+      }
+    },
+    "Email" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-posta" } }
+      }
+    },
+    "Enter your email address." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-posta adresini gir." } }
+      }
+    },
+    "Enter your password." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şifreni gir." } }
+      }
+    },
+    "Hide password" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şifreyi gizle" } }
+      }
+    },
+    "I verified, continue" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Doğruladım, devam et" } }
       }
     },
     "Meals" : {
@@ -24,9 +89,104 @@
         "tr" : { "stringUnit" : { "state" : "translated", "value" : "Henüz kaydedilmedi" } }
       }
     },
+    "Open the email link before using your account." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hesabını kullanmadan önce e-postandaki bağlantıyı aç." } }
+      }
+    },
+    "Open the verification link in your email first." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Önce e-postandaki doğrulama bağlantısını aç." } }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şifre" } }
+      }
+    },
+    "Pick up right where you left off." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kaldığın yerden devam et." } }
+      }
+    },
+    "Please choose a stronger password (at least 8 characters)." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Daha güçlü bir şifre seç (en az 8 karakter)." } }
+      }
+    },
+    "Resend email" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-postayı tekrar gönder" } }
+      }
+    },
+    "Show password" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şifreyi göster" } }
+      }
+    },
+    "Sign in" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Giriş yap" } }
+      }
+    },
+    "Sign out" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Çıkış yap" } }
+      }
+    },
+    "Something went wrong. Please try again." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bir sorun oluştu. Lütfen tekrar dene." } }
+      }
+    },
+    "That doesn’t look like a valid email address." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Geçerli bir e-posta adresi gir." } }
+      }
+    },
+    "That email and password don’t match. Please try again." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-posta ve şifre eşleşmiyor. Lütfen tekrar dene." } }
+      }
+    },
+    "This account has been disabled. Please contact support." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu hesap devre dışı bırakıldı. Destek ile iletişime geç." } }
+      }
+    },
+    "This build has no Firebase configuration." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu sürümde Firebase yapılandırması yok." } }
+      }
+    },
+    "This sign-in method isn’t available right now." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu giriş yöntemi şu an kullanılamıyor." } }
+      }
+    },
     "Today" : {
       "localizations" : {
         "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bugün" } }
+      }
+    },
+    "Too many attempts. Please wait a moment and try again." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene." } }
+      }
+    },
+    "Use at least 8 characters." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "En az 8 karakter kullan." } }
+      }
+    },
+    "Verification email sent." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Doğrulama e-postası gönderildi." } }
+      }
+    },
+    "Verify your email." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-postanı doğrula." } }
       }
     },
     "Version" : {
@@ -34,9 +194,29 @@
         "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sürüm" } }
       }
     },
+    "Wait a minute before sending again." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Tekrar göndermeden önce bir dakika bekle." } }
+      }
+    },
     "Water" : {
       "localizations" : {
         "tr" : { "stringUnit" : { "state" : "translated", "value" : "Su" } }
+      }
+    },
+    "We couldn’t reach the server. Check your connection and try again." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sunucuya ulaşamadık. Bağlantını kontrol edip tekrar dene." } }
+      }
+    },
+    "We’ll send a link to verify your email." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-postanı doğrulaman için bir bağlantı göndereceğiz." } }
+      }
+    },
+    "Welcome back." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yeniden hoş geldin." } }
       }
     },
     "You" : {
