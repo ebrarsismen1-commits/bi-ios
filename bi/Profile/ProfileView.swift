@@ -51,7 +51,10 @@ struct ProfileView: View {
                     }
                     .foregroundStyle(Theme.error)
                 } footer: {
-                    if account.saveFailed {
+                    if account.deleteFailed {
+                        Text("Your account could not be deleted. It is safe to try again.")
+                            .foregroundStyle(Theme.error)
+                    } else if account.saveFailed {
                         Text("Could not save. Check your connection and try again.")
                             .foregroundStyle(Theme.error)
                     } else if let notice = session.notice {

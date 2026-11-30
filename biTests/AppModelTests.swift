@@ -238,6 +238,7 @@ struct AccountModelTests {
         #expect(backend.deletedAccount)
         backend.fails = true
         #expect(await !account.deleteAccount())
+        #expect(account.deleteFailed)
     }
 }
 

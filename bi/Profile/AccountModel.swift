@@ -21,6 +21,8 @@ final class AccountModel {
     private(set) var isBusy = false
     /// The last save did not reach the server.
     var saveFailed = false
+    /// The server could not finish deleting the account. Trying again is safe.
+    var deleteFailed = false
 
     init(user: AuthUser, backend: Backend) {
         self.user = user
@@ -61,7 +63,9 @@ final class AccountModel {
     /// The server removes everything the person logged and then the account itself.
     func deleteAccount() async -> Bool {
         await save { try await backend.deleteAccount() }
-        return !saveFailed
+        deleteFailed = saveFailed
+        saveFailed = false
+        return !deleteFailed
     }
 
     private func saveConsent(healthData: Bool) async {

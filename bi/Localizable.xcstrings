@@ -1154,6 +1154,16 @@
         }
       }
     },
+    "Your account could not be deleted. It is safe to try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabın silinemedi. Tekrar denemek güvenli."
+          }
+        }
+      }
+    },
     "Your consent" : {
       "localizations" : {
         "tr" : {
