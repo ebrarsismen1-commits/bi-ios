@@ -7,6 +7,7 @@ struct BiApp: App {
     private let backend: Backend?
 
     init() {
+        Theme.registerFonts()
         let firebase = FirebaseSetup.make()
         backend = firebase?.backend
         _session = State(initialValue: firebase.map { SessionModel(client: $0.auth) })

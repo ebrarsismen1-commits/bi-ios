@@ -18,22 +18,19 @@ struct ConsentView: View {
             .padding(Theme.Space.medium)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
+            .overlay { RoundedRectangle(cornerRadius: Theme.Radius.card).strokeBorder(Theme.hairline) }
             Text("You can withdraw it at any time in the You tab.")
                 .font(.footnote)
                 .foregroundStyle(Theme.textSecondary)
             if account.saveFailed {
-                Text("Could not save. Check your connection and try again.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.error)
+                MessageBox(text: "Could not save. Check your connection and try again.")
             }
             PrimaryButton(title: "I agree, continue", isBusy: account.isBusy) {
                 Task { await account.giveConsent() }
             }
-            Button("Sign out") {
+            TextButton(title: "Sign out", color: Theme.textSecondary) {
                 session.signOut()
             }
-            .font(.headline)
-            .foregroundStyle(Theme.textSecondary)
             .frame(maxWidth: .infinity)
         }
     }

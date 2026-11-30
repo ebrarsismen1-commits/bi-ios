@@ -6,7 +6,7 @@ struct VerifyEmailView: View {
     let email: String?
 
     var body: some View {
-        AuthScreen(title: "Verify your email.", subtitle: Text("Open the email link before using your account.")) {
+        AuthScreen(eyebrow: "Email", title: "Verify your email.", subtitle: Text("Open the email link before using your account.")) {
             if let email {
                 Text(verbatim: email)
                     .font(.headline)
@@ -19,18 +19,15 @@ struct VerifyEmailView: View {
             PrimaryButton(title: "I verified, continue", isBusy: session.isBusy) {
                 Task { await session.confirmVerification() }
             }
-            VStack(spacing: Theme.Space.medium) {
-                Button("Resend email") {
+            VStack(spacing: Theme.Space.xSmall) {
+                TextButton(title: "Resend email", color: Theme.textAccent) {
                     Task { await session.resendVerification() }
                 }
-                .foregroundStyle(Theme.accent)
                 .disabled(session.isBusy)
-                Button("Sign out") {
+                TextButton(title: "Sign out", color: Theme.textSecondary) {
                     session.signOut()
                 }
-                .foregroundStyle(Theme.textSecondary)
             }
-            .font(.headline)
             .frame(maxWidth: .infinity)
         }
     }

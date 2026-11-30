@@ -27,6 +27,7 @@ struct Card<Trailing: View>: View {
         }
         .padding(Theme.Space.medium)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
+        .overlay { RoundedRectangle(cornerRadius: Theme.Radius.card).strokeBorder(Theme.hairline) }
     }
 }
 

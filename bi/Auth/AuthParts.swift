@@ -1,7 +1,15 @@
 import SwiftUI
 
-/// The shared frame of the three auth screens: a title, a line under it, then the form.
+/// Where the signed-out screens can go from the welcome page.
+enum AuthRoute: Hashable {
+    case signIn
+    case createAccount
+    case forgotPassword(email: String)
+}
+
+/// The shared frame of the auth screens: a small line, a title, a line under it, then the form.
 struct AuthScreen<Content: View>: View {
+    var eyebrow: LocalizedStringKey?
     let title: LocalizedStringKey
     let subtitle: Text
     @ViewBuilder let content: Content
@@ -10,13 +18,18 @@ struct AuthScreen<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Space.large) {
                 VStack(alignment: .leading, spacing: Theme.Space.small) {
+                    if let eyebrow {
+                        Eyebrow(text: eyebrow)
+                    }
                     Text(title)
-                        .font(.largeTitle.bold())
+                        .font(Theme.Typeface.title)
                         .foregroundStyle(Theme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                     subtitle
                         .font(.body)
                         .foregroundStyle(Theme.textSecondary)
                 }
+                .padding(.bottom, Theme.Space.small)
                 content
             }
             .padding(Theme.Space.large)
@@ -40,14 +53,16 @@ struct AuthField: View {
     @Binding var text: String
     let kind: Kind
     @State private var isRevealed = false
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.small) {
             Text(title)
-                .font(.subheadline)
+                .font(Theme.Typeface.eyebrow)
                 .foregroundStyle(Theme.textSecondary)
             HStack(spacing: Theme.Space.small) {
                 field
+                    .focused($isFocused)
                     .foregroundStyle(Theme.textPrimary)
                 if kind == .newPassword {
                     Button {
@@ -55,13 +70,18 @@ struct AuthField: View {
                     } label: {
                         Image(systemName: isRevealed ? "eye.slash" : "eye")
                             .foregroundStyle(Theme.textSecondary)
+                            .frame(minWidth: 44, minHeight: 44)
                     }
                     .accessibilityLabel(isRevealed ? "Hide password" : "Show password")
                 }
             }
             .padding(.horizontal, Theme.Space.medium)
-            .frame(height: Theme.Size.control)
+            .frame(minHeight: Theme.Size.control)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.Radius.control)
+                    .strokeBorder(isFocused ? Theme.textSecondary : Theme.hairline)
+            }
         }
     }
 
@@ -90,42 +110,13 @@ struct AuthField: View {
     }
 }
 
-/// The message under a form. Takes no space when there is nothing to say.
+/// The message of a form. Takes no space when there is nothing to say.
 struct NoticeText: View {
     let notice: AuthNotice?
 
     var body: some View {
         if let notice {
-            Text(notice.text)
-                .font(.subheadline)
-                .foregroundStyle(notice.isError ? Theme.error : Theme.success)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            MessageBox(text: notice.text, isError: notice.isError)
         }
-    }
-}
-
-/// The one filled button on a screen. Shows a spinner while `isBusy`.
-struct PrimaryButton: View {
-    let title: LocalizedStringKey
-    let isBusy: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            ZStack {
-                Text(title)
-                    .font(.headline)
-                    .opacity(isBusy ? 0 : 1)
-                if isBusy {
-                    ProgressView()
-                        .tint(Theme.onPrimary)
-                }
-            }
-            .foregroundStyle(Theme.onPrimary)
-            .frame(maxWidth: .infinity)
-            .frame(height: Theme.Size.control)
-            .background(Theme.primary, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
-        }
-        .disabled(isBusy)
     }
 }
