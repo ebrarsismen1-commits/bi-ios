@@ -79,6 +79,13 @@ struct FirebaseAuthClient: AuthClient {
         }
     }
 
+    func sendPasswordReset(email: String) async throws {
+        try await mapped {
+            auth.useAppLanguage()
+            try await auth.sendPasswordReset(withEmail: email)
+        }
+    }
+
     func reloadUser() async throws {
         try await mapped {
             guard let user = auth.currentUser else { return }

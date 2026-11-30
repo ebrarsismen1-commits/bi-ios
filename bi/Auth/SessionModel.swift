@@ -18,10 +18,11 @@ enum AuthNotice: Equatable {
     case notVerifiedYet
     case verificationSent
     case waitBeforeResending
+    case resetSent
 
     /// Everything except "sent" is shown as an error.
     var isError: Bool {
-        self != .verificationSent
+        self != .verificationSent && self != .resetSent
     }
 
     var text: LocalizedStringResource {
@@ -41,6 +42,7 @@ enum AuthNotice: Equatable {
         case .notVerifiedYet: "Open the verification link in your email first."
         case .verificationSent: "Verification email sent."
         case .waitBeforeResending: "Wait a minute before sending again."
+        case .resetSent: "If an account exists for that email, a reset link is on its way."
         }
     }
 }
@@ -117,6 +119,24 @@ final class SessionModel {
             try await client.sendVerificationEmail()
             verificationSentAt = now()
             notice = .verificationSent
+        }
+    }
+
+    /// Asks for a reset link. An unknown email gets the same answer, so this never
+    /// reveals whether an account exists.
+    func sendPasswordReset(email: String) async {
+        let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let problem = Self.emailProblem(email) {
+            notice = problem
+            return
+        }
+        await run {
+            do {
+                try await client.sendPasswordReset(email: email)
+            } catch AuthFailure.wrongCredentials {
+                // Same answer as for an email that has an account.
+            }
+            notice = .resetSent
         }
     }
 

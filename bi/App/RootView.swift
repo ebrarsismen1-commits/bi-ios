@@ -9,7 +9,7 @@ struct RootView: View {
         Group {
             switch (session?.state, backend) {
             case (.signedOut, _):
-                SignInView()
+                WelcomeView()
             case (.needsEmailVerification(let email), _):
                 VerifyEmailView(email: email)
             case (.signedIn(let user), let backend?):

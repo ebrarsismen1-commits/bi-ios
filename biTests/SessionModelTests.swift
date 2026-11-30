@@ -8,6 +8,7 @@ final class FakeAuthClient: AuthClient {
     var currentUser: AuthUser?
     var failure: AuthFailure?
     var verificationEmailsSent = 0
+    var resetEmailsSent: [String] = []
     private var accounts: [String: String] = [:]
     private var verifiedOnServer: Set<String> = []
 
@@ -37,6 +38,12 @@ final class FakeAuthClient: AuthClient {
     func sendVerificationEmail() async throws {
         try failIfAsked()
         verificationEmailsSent += 1
+    }
+
+    func sendPasswordReset(email: String) async throws {
+        try failIfAsked()
+        guard accounts[email] != nil else { throw AuthFailure.wrongCredentials }
+        resetEmailsSent.append(email)
     }
 
     func reloadUser() async throws {
@@ -198,6 +205,34 @@ struct SessionModelTests {
         await session.resendVerification()
         #expect(session.notice == .verificationSent)
         #expect(client.verificationEmailsSent == 2)
+    }
+
+    @Test func aResetLinkIsSentToAnAccount() async {
+        let client = FakeAuthClient()
+        client.addAccount(email: "a@b.co", password: "long-enough", verified: true)
+        let session = SessionModel(client: client)
+        await session.sendPasswordReset(email: " a@b.co ")
+        #expect(client.resetEmailsSent == ["a@b.co"])
+        #expect(session.notice == .resetSent)
+        #expect(session.notice?.isError == false)
+    }
+
+    @Test func anUnknownEmailGetsTheSameAnswer() async {
+        let client = FakeAuthClient()
+        let session = SessionModel(client: client)
+        await session.sendPasswordReset(email: "nobody@b.co")
+        #expect(client.resetEmailsSent.isEmpty)
+        #expect(session.notice == .resetSent)
+    }
+
+    @Test func aResetNeedsAValidEmailAndSaysWhenTheServerFails() async {
+        let client = FakeAuthClient()
+        let session = SessionModel(client: client)
+        await session.sendPasswordReset(email: "not-an-email")
+        #expect(session.notice == .emailInvalid)
+        client.failure = .network
+        await session.sendPasswordReset(email: "a@b.co")
+        #expect(session.notice == .network)
     }
 
     @Test func serverFailuresBecomeNotices() async {

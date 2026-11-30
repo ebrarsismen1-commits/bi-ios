@@ -28,6 +28,8 @@ protocol AuthClient {
     /// Creates the account and sends the verification email.
     func createAccount(email: String, password: String) async throws
     func sendVerificationEmail() async throws
+    /// Sends a link to choose a new password.
+    func sendPasswordReset(email: String) async throws
     /// Asks the server again whether the email is verified.
     func reloadUser() async throws
     /// Signs the current person in again, so the server sees a fresh login.
@@ -42,6 +44,7 @@ struct PreviewAuthClient: AuthClient {
     func signIn(email: String, password: String) async throws {}
     func createAccount(email: String, password: String) async throws {}
     func sendVerificationEmail() async throws {}
+    func sendPasswordReset(email: String) async throws {}
     func reloadUser() async throws {}
     func reauthenticate(password: String) async throws {}
     func signOut() throws {}

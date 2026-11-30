@@ -41,6 +41,26 @@
         }
       }
     },
+    "A more intelligent you." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha bilinçli bir sen."
+          }
+        }
+      }
+    },
+    "A simple illustration of sunshine, a winding path and a plant" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güneş, kıvrımlı yol ve bitkiden oluşan sade illüstrasyon"
+          }
+        }
+      }
+    },
     "Ada" : {
       "shouldTranslate" : false
     },
@@ -104,6 +124,16 @@
         }
       }
     },
+    "At your own pace" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi ritminde"
+          }
+        }
+      }
+    },
     "Averages of what you logged. The arrow compares with the 7 days before." : {
       "localizations" : {
         "tr" : {
@@ -114,42 +144,12 @@
         }
       }
     },
-    "bi’ doesn’t have enough check-ins yet to see your rhythm clearly. Whenever it suits you, a check-in helps bi’ get to know you." : {
+    "Back to sign in" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bi’nin ritmini net görebilmesi için henüz yeterli check-in verisi yok. Uygun olduğunda yapacağın bir check-in, bi’nin seni tanımasına yardımcı olur."
-          }
-        }
-      }
-    },
-    "bi’ is not set up yet" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bi’ henüz kurulmadı"
-          }
-        }
-      }
-    },
-    "bi’ needs a bit more data" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bi’nin biraz daha veriye ihtiyacı var"
-          }
-        }
-      }
-    },
-    "bi’ works with your own records. Know what you agree to." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bi’ senin kayıtlarınla çalışır. Neye onay verdiğini bil."
+            "value" : "Girişe dön"
           }
         }
       }
@@ -344,6 +344,16 @@
         }
       }
     },
+    "Enter your email and we’ll send you a link to choose a new one." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postanı yaz, yeni bir şifre seçmen için bağlantı gönderelim."
+          }
+        }
+      }
+    },
     "Enter your password." : {
       "localizations" : {
         "tr" : {
@@ -370,6 +380,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Akşam tamam"
+          }
+        }
+      }
+    },
+    "Forgot your password?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifreni mi unuttun?"
+          }
+        }
+      }
+    },
+    "Get started" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başla"
           }
         }
       }
@@ -424,6 +454,16 @@
         }
       }
     },
+    "I already have an account" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaten hesabım var"
+          }
+        }
+      }
+    },
     "I explicitly consent to bi’ processing my sleep, mood, energy, stress, water and meal data to show me summaries and suggestions." : {
       "localizations" : {
         "tr" : {
@@ -450,6 +490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fikirler, talimat değil. Gününe uyanı al."
+          }
+        }
+      }
+    },
+    "If an account exists for that email, a reset link is on its way." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu e-postayla bir hesap varsa sıfırlama bağlantısı yola çıktı."
           }
         }
       }
@@ -744,12 +794,32 @@
         }
       }
     },
+    "Reset password" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifreyi sıfırla"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydet"
+          }
+        }
+      }
+    },
+    "Send reset link" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıfırlama bağlantısı gönder"
           }
         }
       }
@@ -790,6 +860,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çıkış yap"
+          }
+        }
+      }
+    },
+    "Sign up" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydol"
           }
         }
       }
@@ -1240,6 +1320,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son su kayıtların alışkın olduğunun biraz altında. Yanında bir içecek bulundurmak basit bir seçenek olabilir."
+          }
+        }
+      }
+    },
+    "bi’ doesn’t have enough check-ins yet to see your rhythm clearly. Whenever it suits you, a check-in helps bi’ get to know you." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’nin ritmini net görebilmesi için henüz yeterli check-in verisi yok. Uygun olduğunda yapacağın bir check-in, bi’nin seni tanımasına yardımcı olur."
+          }
+        }
+      }
+    },
+    "bi’ is not set up yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’ henüz kurulmadı"
+          }
+        }
+      }
+    },
+    "bi’ learns how your sleep, mood, energy and meals connect, based on your own patterns. Every field is optional, and there is no judgment." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’ uyku, ruh hali, enerji ve öğünlerinin nasıl bağlandığını senin kendi örüntülerinden öğrenir. Her alan isteğe bağlı, yargı yok."
+          }
+        }
+      }
+    },
+    "bi’ needs a bit more data" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’nin biraz daha veriye ihtiyacı var"
+          }
+        }
+      }
+    },
+    "bi’ works with your own records. Know what you agree to." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’ senin kayıtlarınla çalışır. Neye onay verdiğini bil."
           }
         }
       }

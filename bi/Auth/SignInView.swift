@@ -2,26 +2,25 @@ import SwiftUI
 
 struct SignInView: View {
     @Environment(SessionModel.self) private var session
+    @Binding var path: [AuthRoute]
     @State private var email = ""
     @State private var password = ""
 
     var body: some View {
-        NavigationStack {
-            AuthScreen(title: "Welcome back.", subtitle: Text("Pick up right where you left off.")) {
-                AuthField(title: "Email", prompt: Text(verbatim: "you@example.com"), text: $email, kind: .email)
-                AuthField(title: "Password", text: $password, kind: .password)
-                    .onSubmit(submit)
-                NoticeText(notice: session.notice)
-                PrimaryButton(title: "Sign in", isBusy: session.isBusy, action: submit)
-                NavigationLink("Create an account") {
-                    CreateAccountView()
-                }
-                .font(.headline)
-                .foregroundStyle(Theme.accent)
-                .frame(maxWidth: .infinity)
+        AuthScreen(eyebrow: "Sign in", title: "Welcome back.", subtitle: Text("Pick up right where you left off.")) {
+            NoticeText(notice: session.notice)
+            AuthField(title: "Email", prompt: Text(verbatim: "you@example.com"), text: $email, kind: .email)
+            AuthField(title: "Password", text: $password, kind: .password)
+                .onSubmit(submit)
+            TextButton(title: "Forgot your password?", color: Theme.textAccent) {
+                path.append(.forgotPassword(email: email))
             }
+            PrimaryButton(title: "Sign in", isBusy: session.isBusy, action: submit)
+            TextButton(title: "Create an account") { path = [.createAccount] }
+                .frame(maxWidth: .infinity)
         }
-        .tint(Theme.primary)
+        // A message from another form does not belong on this one.
+        .onAppear { session.notice = nil }
     }
 
     private func submit() {
@@ -30,6 +29,8 @@ struct SignInView: View {
 }
 
 #Preview {
-    SignInView()
-        .environment(SessionModel(client: PreviewAuthClient()))
+    NavigationStack {
+        SignInView(path: .constant([]))
+    }
+    .environment(SessionModel(client: PreviewAuthClient()))
 }
