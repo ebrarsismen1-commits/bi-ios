@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// A titled row on a soft surface, used for each part of the day.
-struct Card: View {
+struct Card<Trailing: View>: View {
     let title: LocalizedStringKey
-    let detail: LocalizedStringKey
+    let detail: Text
     let systemImage: String
+    @ViewBuilder var trailing: Trailing
 
     var body: some View {
         HStack(spacing: Theme.Space.medium) {
@@ -16,14 +17,21 @@ struct Card: View {
                 Text(title)
                     .font(.headline)
                     .foregroundStyle(Theme.textPrimary)
-                Text(detail)
+                detail
                     .font(.subheadline)
                     .foregroundStyle(Theme.textSecondary)
+                    .multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
+            trailing
         }
         .padding(Theme.Space.medium)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
-        .accessibilityElement(children: .combine)
+    }
+}
+
+extension Card where Trailing == EmptyView {
+    init(title: LocalizedStringKey, detail: Text, systemImage: String) {
+        self.init(title: title, detail: detail, systemImage: systemImage) { EmptyView() }
     }
 }

@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		B10000000000000000000021 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = B1000000000000000000001E /* FirebaseAuth */; };
 		B10000000000000000000020 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = B1000000000000000000001D /* FirebaseCore */; };
+		B10000000000000000000024 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000022 /* FirebaseFirestore */; };
+		B10000000000000000000025 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000023 /* FirebaseFunctions */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -46,6 +48,8 @@
 			files = (
 				B10000000000000000000021 /* FirebaseAuth in Frameworks */,
 				B10000000000000000000020 /* FirebaseCore in Frameworks */,
+				B10000000000000000000024 /* FirebaseFirestore in Frameworks */,
+				B10000000000000000000025 /* FirebaseFunctions in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -99,6 +103,8 @@
 			packageProductDependencies = (
 				B1000000000000000000001E /* FirebaseAuth */,
 				B1000000000000000000001D /* FirebaseCore */,
+				B10000000000000000000022 /* FirebaseFirestore */,
+				B10000000000000000000023 /* FirebaseFunctions */,
 			);
 			productName = bi;
 			productReference = B10000000000000000000002 /* bi.app */;
@@ -402,6 +408,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B1000000000000000000001C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCore;
+		};
+		B10000000000000000000022 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B1000000000000000000001C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		B10000000000000000000023 /* FirebaseFunctions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B1000000000000000000001C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFunctions;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

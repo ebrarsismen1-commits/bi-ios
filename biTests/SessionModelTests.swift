@@ -44,6 +44,11 @@ final class FakeAuthClient: AuthClient {
         if let email = currentUser?.email { currentUser = user(email) }
     }
 
+    func reauthenticate(password: String) async throws {
+        try failIfAsked()
+        guard let email = currentUser?.email, accounts[email] == password else { throw AuthFailure.wrongCredentials }
+    }
+
     func signOut() throws {
         try failIfAsked()
         currentUser = nil
@@ -141,6 +146,18 @@ struct SessionModelTests {
         session.signOut()
         #expect(session.state == .signedOut)
         #expect(client.currentUser == nil)
+    }
+
+    @Test func thePasswordIsConfirmedBeforeSomethingIrreversible() async {
+        let client = FakeAuthClient()
+        client.addAccount(email: email, password: password, verified: true)
+        let session = SessionModel(client: client)
+        await session.signIn(email: email, password: password)
+        #expect(await !session.confirmPassword("something-else"))
+        #expect(session.notice == .wrongCredentials)
+        #expect(await !session.confirmPassword(""))
+        #expect(await session.confirmPassword(password))
+        #expect(session.notice == nil)
     }
 
     @Test func formsAreCheckedBeforeTheServerIsAsked() async {

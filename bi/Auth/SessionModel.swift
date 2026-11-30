@@ -120,6 +120,20 @@ final class SessionModel {
         }
     }
 
+    /// Proves it is still the same person before something that cannot be undone.
+    func confirmPassword(_ password: String) async -> Bool {
+        guard !password.isEmpty else {
+            notice = .passwordMissing
+            return false
+        }
+        var confirmed = false
+        await run(wrongCredentials: .wrongCredentials) {
+            try await client.reauthenticate(password: password)
+            confirmed = true
+        }
+        return confirmed
+    }
+
     func signOut() {
         do {
             try client.signOut()

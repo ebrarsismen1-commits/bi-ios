@@ -1,14 +1,16 @@
 import FirebaseAuth
 import FirebaseCore
+import FirebaseFirestore
+import FirebaseFunctions
 import Foundation
 
 /// Which Firebase project this build talks to.
 ///
-/// Debug builds always use the local Auth emulator with the `demo-ilnd` project.
+/// Debug builds always use the local emulators with the `demo-ilnd` project.
 /// A `demo-` project cannot reach the cloud, so a debug build can never touch real users.
-/// Start the emulator from the ILND repo:
+/// Start the emulators from the ILND repo (Firestore needs Java 21 on PATH):
 ///
-///     firebase emulators:start --only auth --project demo-ilnd --config firebase/firebase.json
+///     firebase emulators:start --only auth,firestore,functions,storage --project demo-ilnd --config firebase/firebase.json
 ///
 /// Release builds read `bi/GoogleService-Info.plist`. That file is git-ignored: download it
 /// from the Firebase console (iOS app `app.bi.wellness`) and drop it in the `bi/` folder.
@@ -17,22 +19,36 @@ enum FirebaseSetup {
     static let emulatorProjectID = "demo-ilnd"
     static let emulatorHost = "localhost"
     static let authEmulatorPort = 9099
+    static let firestoreEmulatorPort = 8080
+    static let functionsEmulatorPort = 5001
+    /// Where the Cloud Functions run. Fixed by the backend.
+    static let functionsRegion = "europe-west1"
 
-    /// Configures Firebase once and returns the auth client, or nil when there is no configuration.
-    static func makeAuthClient() -> AuthClient? {
+    /// Configures Firebase once and returns its clients, or nil when there is no configuration.
+    static func make() -> (auth: AuthClient, backend: Backend)? {
+        let functions: Functions
         #if DEBUG
-        // Placeholder values in the shape Firebase checks for; the emulator accepts any key.
+        // Placeholder values in the shape Firebase checks for; the emulators accept any key.
         let options = FirebaseOptions(googleAppID: "1:000000000000:ios:0000000000000000", gcmSenderID: "000000000000")
         options.apiKey = "Ademo-ilnd-local-emulator-only-key00000"
         options.projectID = emulatorProjectID
         FirebaseApp.configure(options: options)
         Auth.auth().useEmulator(withHost: emulatorHost, port: authEmulatorPort)
+        // The emulator speaks plain HTTP and forgets everything on restart, so no SSL and no disk cache.
+        let settings = Firestore.firestore().settings
+        settings.host = "\(emulatorHost):\(firestoreEmulatorPort)"
+        settings.isSSLEnabled = false
+        settings.cacheSettings = MemoryCacheSettings()
+        Firestore.firestore().settings = settings
+        functions = Functions.functions(region: functionsRegion)
+        functions.useEmulator(withHost: emulatorHost, port: functionsEmulatorPort)
         #else
         guard let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
               let options = FirebaseOptions(contentsOfFile: path) else { return nil }
         FirebaseApp.configure(options: options)
+        functions = Functions.functions(region: functionsRegion)
         #endif
-        return FirebaseAuthClient(auth: Auth.auth())
+        return (FirebaseAuthClient(auth: Auth.auth()), FirebaseBackend(db: Firestore.firestore(), functions: functions))
     }
 }
 
@@ -72,6 +88,14 @@ struct FirebaseAuthClient: AuthClient {
         }
     }
 
+    func reauthenticate(password: String) async throws {
+        try await mapped {
+            guard let user = auth.currentUser, let email = user.email else { throw AuthFailure.unknown }
+            _ = try await user.reauthenticate(with: EmailAuthProvider.credential(withEmail: email, password: password))
+            _ = try await user.getIDTokenResult(forcingRefresh: true)
+        }
+    }
+
     func signOut() throws {
         do {
             try auth.signOut()
@@ -89,6 +113,7 @@ struct FirebaseAuthClient: AuthClient {
     }
 
     static func failure(for error: Error) -> AuthFailure {
+        if let failure = error as? AuthFailure { return failure }
         let nsError = error as NSError
         guard nsError.domain == AuthErrorDomain, let code = AuthErrorCode(rawValue: nsError.code) else {
             return .unknown

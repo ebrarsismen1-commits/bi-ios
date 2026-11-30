@@ -30,6 +30,8 @@ protocol AuthClient {
     func sendVerificationEmail() async throws
     /// Asks the server again whether the email is verified.
     func reloadUser() async throws
+    /// Signs the current person in again, so the server sees a fresh login.
+    func reauthenticate(password: String) async throws
     func signOut() throws
 }
 
@@ -41,6 +43,7 @@ struct PreviewAuthClient: AuthClient {
     func createAccount(email: String, password: String) async throws {}
     func sendVerificationEmail() async throws {}
     func reloadUser() async throws {}
+    func reauthenticate(password: String) async throws {}
     func signOut() throws {}
 }
 #endif

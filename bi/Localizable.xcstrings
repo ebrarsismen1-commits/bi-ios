@@ -1,232 +1,1237 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld coins" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jeton"
+          }
+        }
+      }
+    },
+    "%lld logged" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kayıt"
+          }
+        }
+      }
+    },
+    "%lld of 7 days logged" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 günün %lld günü kayıtlı"
+          }
+        }
+      }
+    },
+    "1 is the lowest, 10 the highest." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 en düşük, 10 en yüksek."
+          }
+        }
+      }
+    },
     "Ada" : {
       "shouldTranslate" : false
     },
-    "Ada opens here once the daily screens are done." : {
+    "Add" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Günlük ekranlar bitince Ada burada açılacak." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekle"
+          }
+        }
+      }
+    },
+    "Add a glass" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir bardak ekle"
+          }
+        }
+      }
+    },
+    "Add a little movement" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biraz hareket ekle"
+          }
+        }
+      }
+    },
+    "Add a meal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğün ekle"
+          }
+        }
       }
     },
     "An account with this email already exists. Try signing in instead." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu e-postayla bir hesap zaten var. Giriş yapmayı dene." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu e-postayla bir hesap zaten var. Giriş yapmayı dene."
+          }
+        }
       }
     },
     "At least 8 characters" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "En az 8 karakter" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En az 8 karakter"
+          }
+        }
+      }
+    },
+    "Averages of what you logged. The arrow compares with the 7 days before." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydettiklerinin ortalaması. Ok, önceki 7 günle karşılaştırır."
+          }
+        }
+      }
+    },
+    "bi’ doesn’t have enough check-ins yet to see your rhythm clearly. Whenever it suits you, a check-in helps bi’ get to know you." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’nin ritmini net görebilmesi için henüz yeterli check-in verisi yok. Uygun olduğunda yapacağın bir check-in, bi’nin seni tanımasına yardımcı olur."
+          }
+        }
       }
     },
     "bi’ is not set up yet" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "bi’ henüz kurulmadı" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’ henüz kurulmadı"
+          }
+        }
+      }
+    },
+    "bi’ needs a bit more data" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’nin biraz daha veriye ihtiyacı var"
+          }
+        }
+      }
+    },
+    "bi’ works with your own records. Know what you agree to." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’ senin kayıtlarınla çalışır. Neye onay verdiğini bil."
+          }
+        }
+      }
+    },
+    "Breakfast" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kahvaltı"
+          }
+        }
+      }
+    },
+    "Buy" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al"
+          }
+        }
       }
     },
     "By continuing, you agree to bi’s Terms and Privacy Policy." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Devam ederek bi’nin Koşullar ve Gizlilik Politikası'nı kabul etmiş olursun." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam ederek bi’nin Koşullar ve Gizlilik Politikası'nı kabul etmiş olursun."
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
+          }
+        }
       }
     },
     "Check your inbox and spam folder." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Gelen kutunu ve spam klasörünü kontrol et." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen kutunu ve spam klasörünü kontrol et."
+          }
+        }
       }
     },
     "Check-in" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Günlük kayıt" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük kayıt"
+          }
+        }
+      }
+    },
+    "Coins" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeton"
+          }
+        }
+      }
+    },
+    "Coins come from your check-ins, water and meals." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetonlar günlük kayıtlarından, sudan ve öğünlerden gelir."
+          }
+        }
+      }
+    },
+    "Consent" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onay"
+          }
+        }
+      }
+    },
+    "Could not save. Check your connection and try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilemedi. Bağlantını kontrol edip tekrar dene."
+          }
+        }
       }
     },
     "Create account" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hesap oluştur" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap oluştur"
+          }
+        }
       }
     },
     "Create an account" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hesap oluştur" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap oluştur"
+          }
+        }
       }
     },
     "Create your account" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hesabını oluştur" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabını oluştur"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sil"
+          }
+        }
+      }
+    },
+    "Delete account" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabı sil"
+          }
+        }
+      }
+    },
+    "Dinner" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akşam yemeği"
+          }
+        }
       }
     },
     "Email" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-posta" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-posta"
+          }
+        }
+      }
+    },
+    "Energy" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enerji"
+          }
+        }
       }
     },
     "Enter your email address." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-posta adresini gir." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-posta adresini gir."
+          }
+        }
       }
     },
     "Enter your password." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şifreni gir." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifreni gir."
+          }
+        }
+      }
+    },
+    "Evening" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akşam"
+          }
+        }
+      }
+    },
+    "Evening done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akşam tamam"
+          }
+        }
       }
     },
     "Hide password" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şifreyi gizle" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifreyi gizle"
+          }
+        }
+      }
+    },
+    "Higher than before" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öncekinden yüksek"
+          }
+        }
+      }
+    },
+    "How do you feel?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nasıl hissediyorsun?"
+          }
+        }
+      }
+    },
+    "How your last 7 days look" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 7 günün nasıl görünüyor"
+          }
+        }
+      }
+    },
+    "I agree, continue" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onaylıyorum, devam et"
+          }
+        }
+      }
+    },
+    "I explicitly consent to bi’ processing my sleep, mood, energy, stress, water and meal data to show me summaries and suggestions." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku, ruh hali, enerji, stres, su ve öğün bilgilerimin bi’de bana özet ve öneri göstermek için işlenmesine açık rıza veriyorum."
+          }
+        }
       }
     },
     "I verified, continue" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Doğruladım, devam et" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğruladım, devam et"
+          }
+        }
+      }
+    },
+    "Ideas, not instructions. Take what fits your day." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fikirler, talimat değil. Gününe uyanı al."
+          }
+        }
+      }
+    },
+    "Insights" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçgörüler"
+          }
+        }
+      }
+    },
+    "Island feeling calm" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada sakin"
+          }
+        }
+      }
+    },
+    "Island feeling lively" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada canlı"
+          }
+        }
+      }
+    },
+    "Island resting" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada dinleniyor"
+          }
+        }
+      }
+    },
+    "Keep the day gentle" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günü yumuşak tut"
+          }
+        }
+      }
+    },
+    "Keep water nearby" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suyu yakında tut"
+          }
+        }
+      }
+    },
+    "Last 7 days" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 7 gün"
+          }
+        }
+      }
+    },
+    "Last night" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dün gece"
+          }
+        }
+      }
+    },
+    "Lower than before" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öncekinden düşük"
+          }
+        }
+      }
+    },
+    "Lunch" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğle yemeği"
+          }
+        }
+      }
+    },
+    "Make room for rest" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinlenmeye yer aç"
+          }
+        }
+      }
+    },
+    "Meal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğün"
+          }
+        }
       }
     },
     "Meals" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Öğünler" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğünler"
+          }
+        }
+      }
+    },
+    "Mood" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruh hali"
+          }
+        }
+      }
+    },
+    "Morning" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabah"
+          }
+        }
+      }
+    },
+    "Morning and evening done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabah ve akşam tamam"
+          }
+        }
+      }
+    },
+    "Morning done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabah tamam"
+          }
+        }
       }
     },
     "Not logged yet" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Henüz kaydedilmedi" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz kaydedilmedi"
+          }
+        }
+      }
+    },
+    "Nothing here yet." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahip olduğun parçalar burada görünecek."
+          }
+        }
+      }
+    },
+    "Nothing to suggest right now." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu an önerecek bir şey yok."
+          }
+        }
+      }
+    },
+    "On your island" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adanda"
+          }
+        }
       }
     },
     "Open the email link before using your account." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hesabını kullanmadan önce e-postandaki bağlantıyı aç." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabını kullanmadan önce e-postandaki bağlantıyı aç."
+          }
+        }
       }
     },
     "Open the verification link in your email first." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Önce e-postandaki doğrulama bağlantısını aç." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce e-postandaki doğrulama bağlantısını aç."
+          }
+        }
       }
     },
     "Password" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şifre" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifre"
+          }
+        }
       }
     },
     "Pick up right where you left off." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kaldığın yerden devam et." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldığın yerden devam et."
+          }
+        }
       }
     },
     "Please choose a stronger password (at least 8 characters)." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Daha güçlü bir şifre seç (en az 8 karakter)." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha güçlü bir şifre seç (en az 8 karakter)."
+          }
+        }
+      }
+    },
+    "Processing my health data (required)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlık verilerimin işlenmesi (gerekli)"
+          }
+        }
+      }
+    },
+    "Remove a glass" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir bardak çıkar"
+          }
+        }
       }
     },
     "Resend email" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-postayı tekrar gönder" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postayı tekrar gönder"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydet"
+          }
+        }
+      }
+    },
+    "Shop" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butik"
+          }
+        }
       }
     },
     "Show password" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şifreyi göster" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifreyi göster"
+          }
+        }
       }
     },
     "Sign in" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Giriş yap" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş yap"
+          }
+        }
       }
     },
     "Sign out" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Çıkış yap" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıkış yap"
+          }
+        }
+      }
+    },
+    "Sleep" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku"
+          }
+        }
+      }
+    },
+    "Sleep quality" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku kalitesi"
+          }
+        }
+      }
+    },
+    "Small suggestions" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küçük öneriler"
+          }
+        }
+      }
+    },
+    "Snack" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ara öğün"
+          }
+        }
       }
     },
     "Something went wrong. Please try again." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bir sorun oluştu. Lütfen tekrar dene." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sorun oluştu. Lütfen tekrar dene."
+          }
+        }
+      }
+    },
+    "Stress" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stres"
+          }
+        }
+      }
+    },
+    "Take a short pause" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa bir mola ver"
+          }
+        }
+      }
+    },
+    "That didn’t go through. Please try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satın alma tamamlanamadı. Lütfen tekrar dene."
+          }
+        }
       }
     },
     "That doesn’t look like a valid email address." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Geçerli bir e-posta adresi gir." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçerli bir e-posta adresi gir."
+          }
+        }
       }
     },
     "That email and password don’t match. Please try again." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-posta ve şifre eşleşmiyor. Lütfen tekrar dene." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-posta ve şifre eşleşmiyor. Lütfen tekrar dene."
+          }
+        }
+      }
+    },
+    "The shop is empty for now." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butik hazırlanıyor."
+          }
+        }
       }
     },
     "This account has been disabled. Please contact support." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu hesap devre dışı bırakıldı. Destek ile iletişime geç." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesap devre dışı bırakıldı. Destek ile iletişime geç."
+          }
+        }
       }
     },
     "This build has no Firebase configuration." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu sürümde Firebase yapılandırması yok." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sürümde Firebase yapılandırması yok."
+          }
+        }
+      }
+    },
+    "This permanently deletes your account and everything you logged. Enter your password to confirm." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu işlem hesabını ve kaydettiğin her şeyi kalıcı olarak siler. Onaylamak için şifreni gir."
+          }
+        }
       }
     },
     "This sign-in method isn’t available right now." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu giriş yöntemi şu an kullanılamıyor." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu giriş yöntemi şu an kullanılamıyor."
+          }
+        }
+      }
+    },
+    "Time of day" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günün zamanı"
+          }
+        }
       }
     },
     "Today" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bugün" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
+          }
+        }
       }
     },
     "Too many attempts. Please wait a moment and try again." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene."
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar dene"
+          }
+        }
       }
     },
     "Use at least 8 characters." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "En az 8 karakter kullan." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En az 8 karakter kullan."
+          }
+        }
       }
     },
     "Verification email sent." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Doğrulama e-postası gönderildi." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğrulama e-postası gönderildi."
+          }
+        }
       }
     },
     "Verify your email." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-postanı doğrula." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postanı doğrula."
+          }
+        }
       }
     },
     "Version" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sürüm" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm"
+          }
+        }
       }
     },
     "Wait a minute before sending again." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Tekrar göndermeden önce bir dakika bekle." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar göndermeden önce bir dakika bekle."
+          }
+        }
       }
     },
     "Water" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Su" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su"
+          }
+        }
+      }
+    },
+    "We can’t reach bi’ right now" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu an bi’ye ulaşamıyoruz"
+          }
+        }
+      }
+    },
+    "We can’t show this right now." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu an bunu gösteremiyoruz."
+          }
+        }
       }
     },
     "We couldn’t reach the server. Check your connection and try again." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sunucuya ulaşamadık. Bağlantını kontrol edip tekrar dene." } }
-      }
-    },
-    "We’ll send a link to verify your email." : {
-      "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "E-postanı doğrulaman için bir bağlantı göndereceğiz." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuya ulaşamadık. Bağlantını kontrol edip tekrar dene."
+          }
+        }
       }
     },
     "Welcome back." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yeniden hoş geldin." } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden hoş geldin."
+          }
+        }
+      }
+    },
+    "We’ll send a link to verify your email." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postanı doğrulaman için bir bağlantı göndereceğiz."
+          }
+        }
+      }
+    },
+    "What did you eat?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne yedin?"
+          }
+        }
+      }
+    },
+    "Withdraw consent" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onayı geri al"
+          }
+        }
+      }
+    },
+    "Withdraw consent?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onay geri alınsın mı?"
+          }
+        }
       }
     },
     "You" : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sen" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sen"
+          }
+        }
       }
     },
-    "Your island is on its way" : {
+    "You agreed to bi’ processing your health data. Withdrawing closes the app until you agree again; nothing is deleted." : {
       "localizations" : {
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Adan yolda" } }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’nin sağlık verilerini işlemesine onay verdin. Geri alırsan yeniden onaylayana kadar uygulama kapanır; hiçbir şey silinmez."
+          }
+        }
+      }
+    },
+    "You can withdraw it at any time in the You tab." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onayını istediğin zaman Sen sekmesinden geri alabilirsin."
+          }
+        }
+      }
+    },
+    "Your consent" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verilerin için onayın"
+          }
+        }
+      }
+    },
+    "Your island is waiting" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adan seni bekliyor"
+          }
+        }
+      }
+    },
+    "Your name" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adın"
+          }
+        }
+      }
+    },
+    "Your recent energy check-ins sit a little below your usual. If it suits you, you could keep parts of your routine light." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son enerji girişlerin alışkın olduğunun biraz altında. Sana uyuyorsa rutininin bir kısmını hafif tutabilirsin."
+          }
+        }
+      }
+    },
+    "Your recent movement is a bit below your usual. Some light movement, in whatever way you like, is one option." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son hareket düzeyin alışkın olduğunun biraz altında. Sevdiğin bir şekilde hafif bir hareket bir seçenek olabilir."
+          }
+        }
+      }
+    },
+    "Your recent sleep looks a bit lighter than your usual. If it fits your day, you could leave some space for rest." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son uykun alışkın olduğundan biraz daha hafif görünüyor. Uygunsa günün içinde dinlenmek için biraz alan bırakabilirsin."
+          }
+        }
+      }
+    },
+    "Your recent stress check-ins are a bit above your usual. A short pause during the day is one option." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son stres girişlerin alışkın olduğunun biraz üzerinde. Gün içinde kısa bir mola vermek bir seçenek olabilir."
+          }
+        }
+      }
+    },
+    "Your recent water logs are a bit below your usual. Keeping a drink within reach is a simple option." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son su kayıtların alışkın olduğunun biraz altında. Yanında bir içecek bulundurmak basit bir seçenek olabilir."
+          }
+        }
       }
     }
   },
