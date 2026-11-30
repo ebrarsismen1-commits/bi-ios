@@ -3,7 +3,7 @@ import CoreText
 import UIKit
 
 /// A color written as 0xRRGGBB, split into its channels.
-struct RGB: Equatable {
+nonisolated struct RGB: Equatable, Sendable {
     let red: Double
     let green: Double
     let blue: Double
@@ -21,10 +21,11 @@ struct RGB: Equatable {
 
 extension Color {
     /// A color that follows the system light/dark setting.
-    init(light: UInt32, dark: UInt32, lightOpacity: Double = 1, darkOpacity: Double = 1) {
+    /// SwiftUI resolves colors off the main thread too (during animations), so nothing here may be tied to it.
+    nonisolated init(light: UInt32, dark: UInt32, lightOpacity: Double = 1, darkOpacity: Double = 1) {
         let lightColor = RGB(hex: light).uiColor.withAlphaComponent(lightOpacity)
         let darkColor = RGB(hex: dark).uiColor.withAlphaComponent(darkOpacity)
-        self.init(uiColor: UIColor { traits in
+        self.init(uiColor: UIColor { @Sendable traits in
             traits.userInterfaceStyle == .dark ? darkColor : lightColor
         })
     }
