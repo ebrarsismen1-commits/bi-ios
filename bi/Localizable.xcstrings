@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Ada" : {
+      "shouldTranslate" : false
+    },
+    "Ada opens here once the daily screens are done." : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Günlük ekranlar bitince Ada burada açılacak." } }
+      }
+    },
+    "Check-in" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Günlük kayıt" } }
+      }
+    },
+    "Meals" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Öğünler" } }
+      }
+    },
+    "Not logged yet" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Henüz kaydedilmedi" } }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bugün" } }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sürüm" } }
+      }
+    },
+    "Water" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Su" } }
+      }
+    },
+    "You" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sen" } }
+      }
+    },
+    "Your island is on its way" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Adan yolda" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
