@@ -102,19 +102,17 @@ struct FirebaseBackend: Backend {
 
     func save(_ patch: DayPatch, uid: String, date: String, timeZone: String) async throws {
         let reference = day(uid, date)
-        let data = Self.updateData(for: patch)
-        do {
-            try await reference.updateData(data)
-        } catch let error as NSError where error.domain == FirestoreErrorDomain && error.code == FirestoreErrorCode.notFound.rawValue {
-            // First write of the day: it is created once, with the server's time. If another device made it first, the update still applies.
+        // The day is created once, with the server's time. If another device made it first, the update below still applies.
+        // Updating first and creating on "not found" does not work: the rules refuse an update of a missing day as "permission denied".
+        if try await !reference.getDocument().exists {
             try? await reference.setData([
                 "date": date,
                 "timezone": timeZone,
                 "createdAt": FieldValue.serverTimestamp(),
                 "updatedAt": FieldValue.serverTimestamp(),
             ])
-            try await reference.updateData(data)
         }
+        try await reference.updateData(Self.updateData(for: patch))
     }
 
     func days(uid: String, from: String, through: String) async throws -> [Day] {
