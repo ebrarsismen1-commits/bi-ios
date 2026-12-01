@@ -4,8 +4,6 @@ import Foundation
 typealias Cancel = @MainActor () -> Void
 
 nonisolated enum BackendError: Error, Equatable {
-    /// The server wants a fresh sign in before it deletes an account.
-    case recentLoginRequired
     case failed
 }
 
@@ -14,8 +12,8 @@ nonisolated enum BackendError: Error, Equatable {
 /// `saveMealEntry`; everything derived is read-only.
 protocol Backend {
     // Profile and consent
-    func ensureProfile(uid: String, email: String) async throws
-    func profile(uid: String) async throws -> Profile?
+    /// Creates the profile the first time and returns it either way.
+    func ensureProfile(uid: String, email: String) async throws -> Profile
     func saveDisplayName(uid: String, name: String) async throws
     /// Replaces what the person focuses on and their one goal. After onboarding neither may be empty.
     func savePreferences(uid: String, interests: [Interest], goal: PrimaryGoal) async throws

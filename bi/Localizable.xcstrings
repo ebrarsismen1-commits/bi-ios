@@ -31,6 +31,16 @@
         }
       }
     },
+    "%lld selected" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld seçili"
+          }
+        }
+      }
+    },
     "1 is the lowest, 10 the highest." : {
       "localizations" : {
         "tr" : {
@@ -77,6 +87,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güneş, kıvrımlı yol ve bitkiden oluşan sade illüstrasyon"
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hakkında"
           }
         }
       }
@@ -130,6 +150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öğün ekle"
+          }
+        }
+      }
+    },
+    "Add your name" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adını ekle"
           }
         }
       }
@@ -284,6 +314,26 @@
         }
       }
     },
+    "Choose at least one." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En az bir tane seç."
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
+          }
+        }
+      }
+    },
     "Coins" : {
       "localizations" : {
         "tr" : {
@@ -310,6 +360,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onay"
+          }
+        }
+      }
+    },
+    "Consent given" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onay verildi"
           }
         }
       }
@@ -384,12 +444,32 @@
         }
       }
     },
+    "Deleting account" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap siliniyor"
+          }
+        }
+      }
+    },
     "Dinner" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Akşam yemeği"
+          }
+        }
+      }
+    },
+    "Edit your name" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adını düzenle"
           }
         }
       }
@@ -410,6 +490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enerji"
+          }
+        }
+      }
+    },
+    "Enter a name to save." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydetmek için bir ad gir."
           }
         }
       }
@@ -510,6 +600,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başla"
+          }
+        }
+      }
+    },
+    "Given" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verildi"
           }
         }
       }
@@ -854,6 +954,26 @@
         }
       }
     },
+    "My goals" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedeflerim"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad"
+          }
+        }
+      }
+    },
     "Not logged yet" : {
       "localizations" : {
         "tr" : {
@@ -974,6 +1094,16 @@
         }
       }
     },
+    "Profile" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        }
+      }
+    },
     "Remove a glass" : {
       "localizations" : {
         "tr" : {
@@ -1040,6 +1170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıfırlama bağlantısı gönder"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar"
           }
         }
       }
@@ -1344,6 +1484,16 @@
         }
       }
     },
+    "Version %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm %@"
+          }
+        }
+      }
+    },
     "Wait a minute before sending again." : {
       "localizations" : {
         "tr" : {
@@ -1610,6 +1760,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son su kayıtların alışkın olduğunun biraz altında. Yanında bir içecek bulundurmak basit bir seçenek olabilir."
+          }
+        }
+      }
+    },
+    "Your space in bi’." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bi’deki kişisel alanın."
           }
         }
       }

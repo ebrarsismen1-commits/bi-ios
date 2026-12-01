@@ -13,6 +13,12 @@ final class FakeBackend: Backend {
     var islandState = Island()
     var shopItems: [AdaItem] = []
     var deletedAccount = false
+    var profileReads = 0
+    var adaOpens = 0
+    var catalogReads = 0
+    var purchaseRequestIDs: [String] = []
+    /// The purchase goes through but its answer is lost.
+    var losesPurchaseAnswer = false
     private var dayListeners: [String: (Day?) -> Void] = [:]
     private var mealListener: (([Meal]) -> Void)?
     private var nextID = 0
@@ -21,14 +27,12 @@ final class FakeBackend: Backend {
         if fails { throw BackendError.failed }
     }
 
-    func ensureProfile(uid: String, email: String) async throws {
+    func ensureProfile(uid: String, email: String) async throws -> Profile {
         try check()
-        if profiles[uid] == nil { profiles[uid] = Profile() }
-    }
-
-    func profile(uid: String) async throws -> Profile? {
-        try check()
-        return profiles[uid]
+        profileReads += 1
+        let profile = profiles[uid] ?? Profile()
+        profiles[uid] = profile
+        return profile
     }
 
     func saveDisplayName(uid: String, name: String) async throws {
@@ -125,6 +129,7 @@ final class FakeBackend: Backend {
 
     func openAda() async throws {
         try check()
+        adaOpens += 1
     }
 
     func island(uid: String) async throws -> Island {
@@ -134,13 +139,19 @@ final class FakeBackend: Backend {
 
     func catalog() async throws -> [AdaItem] {
         try check()
+        catalogReads += 1
         return shopItems
     }
 
     func buy(_ item: AdaItem, requestID: String) async throws {
         try check()
-        islandState.coins -= item.price
-        islandState.ownedItemIDs.append(item.id)
+        // The same request never buys twice.
+        if !purchaseRequestIDs.contains(requestID) {
+            purchaseRequestIDs.append(requestID)
+            islandState.coins -= item.price
+            islandState.ownedItemIDs.append(item.id)
+        }
+        if losesPurchaseAnswer { throw BackendError.failed }
     }
 
     func deleteAccount() async throws {

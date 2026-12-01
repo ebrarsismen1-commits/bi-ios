@@ -8,6 +8,7 @@ struct SignedInView: View {
     @State private var insights: InsightsModel
     @State private var ada: AdaModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(SessionModel.self) private var session
 
     init(user: AuthUser, backend: Backend) {
         _account = State(initialValue: AccountModel(user: user, backend: backend))
@@ -29,6 +30,9 @@ struct SignedInView: View {
                 } actions: {
                     Button("Try again") {
                         Task { await account.load() }
+                    }
+                    Button("Sign out") {
+                        session.signOut()
                     }
                 }
                 .background(Theme.background)

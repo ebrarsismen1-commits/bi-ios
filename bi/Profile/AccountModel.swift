@@ -35,8 +35,7 @@ final class AccountModel {
     func load() async {
         gate = .loading
         do {
-            try await backend.ensureProfile(uid: user.id, email: user.email ?? "")
-            profile = try await backend.profile(uid: user.id) ?? Profile()
+            profile = try await backend.ensureProfile(uid: user.id, email: user.email ?? "")
             consent = try await backend.consent(uid: user.id)
             gate = openGate
         } catch {
@@ -102,10 +101,11 @@ final class AccountModel {
 
     /// The server removes everything the person logged and then the account itself.
     func deleteAccount() async -> Bool {
-        await save { try await backend.deleteAccount() }
-        deleteFailed = saveFailed
+        // A save that could not start has deleted nothing.
+        let deleted = await save { try await backend.deleteAccount() }
+        deleteFailed = !deleted
         saveFailed = false
-        return !deleteFailed
+        return deleted
     }
 
     private func saveConsent(healthData: Bool) async {
@@ -117,15 +117,19 @@ final class AccountModel {
         }
     }
 
-    private func save(_ work: () async throws -> Void) async {
-        guard !isBusy else { return }
+    /// False when the work failed, or did not run because another save is under way.
+    @discardableResult
+    private func save(_ work: () async throws -> Void) async -> Bool {
+        guard !isBusy else { return false }
         isBusy = true
         saveFailed = false
+        defer { isBusy = false }
         do {
             try await work()
+            return true
         } catch {
             saveFailed = true
+            return false
         }
-        isBusy = false
     }
 }

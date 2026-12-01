@@ -335,4 +335,41 @@ struct InsightsAndAdaModelTests {
         #expect(ada.island.coins == 10)
         #expect(ada.owned.isEmpty)
     }
+
+    @Test func aRetryAfterALostAnswerDoesNotBuyTwice() async {
+        let backend = FakeBackend()
+        let bench = AdaItem(id: "bench", nameEnglish: "Bench", nameTurkish: "Bank", price: 160, variantID: "v", isUnique: false)
+        backend.islandState = Island(coins: 400)
+        backend.shopItems = [bench]
+        let ada = AdaModel(uid: "u", backend: backend)
+        await ada.load()
+
+        backend.losesPurchaseAnswer = true
+        await ada.buy(bench)
+        #expect(ada.buyFailed)
+        backend.losesPurchaseAnswer = false
+        await ada.buy(bench)
+        // Asked twice with one id: paid once, owned once.
+        #expect(backend.purchaseRequestIDs.count == 1)
+        #expect(ada.island.coins == 240)
+        #expect(ada.island.count(of: bench) == 1)
+    }
+
+    @Test func adaOpensAndReadsTheCatalogOnce() async {
+        let backend = FakeBackend()
+        let ada = AdaModel(uid: "u", backend: backend)
+        await ada.load()
+        await ada.load()
+        #expect(backend.adaOpens == 1)
+        #expect(backend.catalogReads == 1)
+    }
+}
+
+struct LaunchTests {
+    @Test func theProfileIsReadOnceAtLaunch() async {
+        let backend = FakeBackend()
+        let account = AccountModel(user: AuthUser(id: "u", email: "ada@example.com", isEmailVerified: true), backend: backend)
+        await account.load()
+        #expect(backend.profileReads == 1)
+    }
 }

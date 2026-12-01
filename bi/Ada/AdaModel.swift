@@ -19,6 +19,8 @@ final class AdaModel {
     private(set) var isBuying = false
     /// The last purchase did not go through.
     var buyFailed = false
+    private var isOpen = false
+    private var pendingRequestIDs: [String: String] = [:]
 
     init(uid: String, backend: Backend) {
         self.uid = uid
@@ -32,14 +34,20 @@ final class AdaModel {
         catalog.map { ($0, island.count(of: $0)) }.filter { $0.1 > 0 }
     }
 
+    /// Opens Ada and reads the catalog once; later calls only refresh coins and what is owned.
     func load() async {
+        if phase == .failed { phase = .loading }
         do {
-            try await backend.openAda()
+            if !isOpen {
+                try await backend.openAda()
+                catalog = try await backend.catalog()
+                isOpen = true
+            }
             island = try await backend.island(uid: uid)
-            catalog = try await backend.catalog()
             phase = .ready
         } catch {
-            phase = .failed
+            // A failed refresh keeps what is already on screen.
+            if phase != .ready { phase = .failed }
         }
     }
 
@@ -47,12 +55,16 @@ final class AdaModel {
         guard island.canBuy(item), !isBuying else { return }
         isBuying = true
         buyFailed = false
+        defer { isBuying = false }
+        // A retry after a lost answer reuses the id, so the server does not buy twice.
+        let requestID = pendingRequestIDs[item.id] ?? UUID().uuidString
+        pendingRequestIDs[item.id] = requestID
         do {
-            try await backend.buy(item, requestID: UUID().uuidString)
-            island = try await backend.island(uid: uid)
+            try await backend.buy(item, requestID: requestID)
+            pendingRequestIDs[item.id] = nil
         } catch {
             buyFailed = true
         }
-        isBuying = false
+        island = (try? await backend.island(uid: uid)) ?? island
     }
 }

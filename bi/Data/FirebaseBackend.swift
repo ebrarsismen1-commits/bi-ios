@@ -16,9 +16,9 @@ struct FirebaseBackend: Backend {
 
     // MARK: Profile and consent
 
-    func ensureProfile(uid: String, email: String) async throws {
+    func ensureProfile(uid: String, email: String) async throws -> Profile {
         let reference = user(uid)
-        guard try await !reference.getDocument(source: .server).exists else { return }
+        if let data = try await reference.getDocument(source: .server).data() { return Profile(data: data) }
         try await reference.setData([
             "schemaVersion": 1,
             "uid": uid,
@@ -30,11 +30,7 @@ struct FirebaseBackend: Backend {
             "createdAt": FieldValue.serverTimestamp(),
             "updatedAt": FieldValue.serverTimestamp(),
         ])
-    }
-
-    func profile(uid: String) async throws -> Profile? {
-        let snapshot = try await user(uid).getDocument()
-        return snapshot.data().map(Profile.init(data:))
+        return Profile()
     }
 
     /// The rules accept the move to completed once, with the server's time, a name, an interest and a goal.
@@ -106,16 +102,19 @@ struct FirebaseBackend: Backend {
 
     func save(_ patch: DayPatch, uid: String, date: String, timeZone: String) async throws {
         let reference = day(uid, date)
-        // The day is created once, with the server's time. If another device made it first, the update below still applies.
-        if try await !reference.getDocument().exists {
+        let data = Self.updateData(for: patch)
+        do {
+            try await reference.updateData(data)
+        } catch let error as NSError where error.domain == FirestoreErrorDomain && error.code == FirestoreErrorCode.notFound.rawValue {
+            // First write of the day: it is created once, with the server's time. If another device made it first, the update still applies.
             try? await reference.setData([
                 "date": date,
                 "timezone": timeZone,
                 "createdAt": FieldValue.serverTimestamp(),
                 "updatedAt": FieldValue.serverTimestamp(),
             ])
+            try await reference.updateData(data)
         }
-        try await reference.updateData(Self.updateData(for: patch))
     }
 
     func days(uid: String, from: String, through: String) async throws -> [Day] {
@@ -224,11 +223,6 @@ struct FirebaseBackend: Backend {
 
     /// The server deletes the photos, the whole Firestore tree and then the Auth user.
     func deleteAccount() async throws {
-        do {
-            _ = try await functions.httpsCallable("deleteAccount").call([String: Any]())
-        } catch let error as NSError where error.domain == FunctionsErrorDomain {
-            let message = "\(error.localizedDescription) \(error.userInfo[FunctionsErrorDetailsKey] ?? "")"
-            throw message.contains("recent-login") ? BackendError.recentLoginRequired : BackendError.failed
-        }
+        _ = try await functions.httpsCallable("deleteAccount").call([String: Any]())
     }
 }
