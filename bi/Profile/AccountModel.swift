@@ -73,13 +73,31 @@ final class AccountModel {
         await saveConsent(healthData: false)
     }
 
-    func saveName(_ name: String) async {
-        let name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(50))
-        guard !name.isEmpty, name != profile.displayName else { return }
+    /// True when the profile now carries this name. An empty name is never saved.
+    @discardableResult
+    func saveName(_ name: String) async -> Bool {
+        guard let name = ProfileRules.name(name) else { return false }
+        guard name != profile.displayName else { return true }
         await save {
             try await backend.saveDisplayName(uid: user.id, name: name)
             profile.displayName = name
         }
+        return profile.displayName == name
+    }
+
+    /// True when the profile now carries these choices. The backend refuses a profile
+    /// without an interest or without a goal, so neither is sent.
+    @discardableResult
+    func savePreferences(_ draft: PreferencesDraft) async -> Bool {
+        guard draft.isValid, let goal = draft.goal else { return false }
+        let interests = draft.orderedInterests
+        guard interests != profile.interests || goal != profile.primaryGoal else { return true }
+        await save {
+            try await backend.savePreferences(uid: user.id, interests: interests, goal: goal)
+            profile.interests = interests
+            profile.primaryGoal = goal
+        }
+        return profile.interests == interests && profile.primaryGoal == goal
     }
 
     /// The server removes everything the person logged and then the account itself.

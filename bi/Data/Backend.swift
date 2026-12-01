@@ -17,6 +17,8 @@ protocol Backend {
     func ensureProfile(uid: String, email: String) async throws
     func profile(uid: String) async throws -> Profile?
     func saveDisplayName(uid: String, name: String) async throws
+    /// Replaces what the person focuses on and their one goal. After onboarding neither may be empty.
+    func savePreferences(uid: String, interests: [Interest], goal: PrimaryGoal) async throws
     /// Saves the first answers and marks onboarding done, in one write. It cannot be undone.
     func completeOnboarding(uid: String, name: String, interests: [Interest], goal: PrimaryGoal) async throws
     /// nil when the person has not answered yet.

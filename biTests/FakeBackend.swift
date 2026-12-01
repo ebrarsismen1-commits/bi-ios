@@ -36,6 +36,12 @@ final class FakeBackend: Backend {
         profiles[uid, default: Profile()].displayName = name
     }
 
+    func savePreferences(uid: String, interests: [Interest], goal: PrimaryGoal) async throws {
+        try check()
+        profiles[uid, default: Profile()].interests = interests
+        profiles[uid, default: Profile()].primaryGoal = goal
+    }
+
     func completeOnboarding(uid: String, name: String, interests: [Interest], goal: PrimaryGoal) async throws {
         try check()
         profiles[uid] = Profile(displayName: name, interests: interests, primaryGoal: goal, onboardingCompleted: true)

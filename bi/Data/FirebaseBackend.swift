@@ -51,6 +51,14 @@ struct FirebaseBackend: Backend {
         try await user(uid).updateData(["displayName": name, "updatedAt": FieldValue.serverTimestamp()])
     }
 
+    /// The rules want the whole `preferences` map, a unique list of interests and the server's time.
+    func savePreferences(uid: String, interests: [Interest], goal: PrimaryGoal) async throws {
+        try await user(uid).updateData([
+            "preferences": ["interests": interests.map(\.rawValue), "primaryGoal": goal.rawValue],
+            "updatedAt": FieldValue.serverTimestamp(),
+        ])
+    }
+
     func consent(uid: String) async throws -> Consent? {
         let snapshot = try await user(uid).collection("consent").document("current").getDocument(source: .server)
         guard let data = snapshot.data(), let health = data["healthData"] as? Bool else { return nil }
