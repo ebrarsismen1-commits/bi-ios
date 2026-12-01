@@ -15,6 +15,10 @@ final class TodayModel {
     private(set) var date: String
     private(set) var day: Day?
     private(set) var meals: [Meal] = []
+    /// The day's document has arrived at least once (it may still be empty).
+    private(set) var isLoaded = false
+    /// Amounts of water added on this device today, newest last, so the last one can be taken back.
+    private(set) var waterLog: [Int] = []
     private(set) var isSaving = false
     /// The last save did not reach the server.
     var saveFailed = false
@@ -37,6 +41,26 @@ final class TodayModel {
 
     var displayDate: Date { DayKey.date(for: date, in: timeZone) ?? now() }
 
+    var greeting: Greeting { Greeting.at(now(), in: timeZone) }
+
+    /// The seven days of this week, for the strip at the top of Today.
+    func week(firstWeekday: Int = Calendar.current.firstWeekday) -> [WeekDay] {
+        WeekStrip.days(around: displayDate, in: timeZone, firstWeekday: firstWeekday)
+    }
+
+    var waterMl: Int { day?.waterMl ?? 0 }
+
+    /// Whether this much water can still be logged today.
+    func canAddWater(_ ml: Int) -> Bool {
+        ml > 0 && DayPatch.water(currentMl: day?.waterMl, deltaMl: ml) != nil
+    }
+
+    /// What "undo" takes back: the last amount added here, otherwise one glass (or what is left of it).
+    var undoWaterMl: Int? {
+        if let last = waterLog.last, last <= waterMl { return last }
+        return waterMl > 0 ? min(Self.glassMl, waterMl) : nil
+    }
+
     /// Follows today's documents. Calling it again after midnight moves to the new day.
     func start() {
         let today = DayKey.string(for: now(), in: timeZone)
@@ -46,9 +70,14 @@ final class TodayModel {
             date = today
             day = nil
             meals = []
+            isLoaded = false
+            waterLog = []
         }
         cancels = [
-            backend.observeDay(uid: uid, date: date) { [weak self] day in self?.day = day },
+            backend.observeDay(uid: uid, date: date) { [weak self] day in
+                self?.day = day
+                self?.isLoaded = true
+            },
             backend.observeMeals(uid: uid, date: date) { [weak self] meals in self?.meals = meals },
         ]
     }
@@ -70,9 +99,21 @@ final class TodayModel {
     }
 
     /// Adds water, or takes it back with a negative amount.
-    func addWater(_ ml: Int) async {
-        guard let patch = DayPatch.water(currentMl: day?.waterMl, deltaMl: ml) else { return }
-        _ = await save { try await backend.save(patch, uid: uid, date: date, timeZone: timeZone.identifier) }
+    @discardableResult
+    func addWater(_ ml: Int) async -> Bool {
+        guard let patch = DayPatch.water(currentMl: day?.waterMl, deltaMl: ml) else { return false }
+        let saved = await save { try await backend.save(patch, uid: uid, date: date, timeZone: timeZone.identifier) }
+        if saved, ml > 0 { waterLog.append(ml) }
+        return saved
+    }
+
+    /// Takes back the last water that was added.
+    @discardableResult
+    func undoWater() async -> Bool {
+        guard let ml = undoWaterMl else { return false }
+        let saved = await addWater(-ml)
+        if saved, waterLog.last == ml { waterLog.removeLast() } else if saved { waterLog = [] }
+        return saved
     }
 
     func addMeal(type: MealType, description: String) async -> Bool {
