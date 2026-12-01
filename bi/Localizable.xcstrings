@@ -21,6 +21,16 @@
         }
       }
     },
+    "%lld of 10" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / 10"
+          }
+        }
+      }
+    },
     "%lld of 7 days logged" : {
       "localizations" : {
         "tr" : {
@@ -81,12 +91,32 @@
         }
       }
     },
+    "A short note is enough. Nothing is counted." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa bir not yeterli. Hiçbir şey sayılmaz."
+          }
+        }
+      }
+    },
     "A simple illustration of sunshine, a winding path and a plant" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güneş, kıvrımlı yol ve bitkiden oluşan sade illüstrasyon"
+          }
+        }
+      }
+    },
+    "A small act of care, repeated, becomes a way of living." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrarlanan küçük bir özen, yaşam biçimine dönüşür."
           }
         }
       }
@@ -120,6 +150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ekle"
+          }
+        }
+      }
+    },
+    "Add %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ekle"
           }
         }
       }
@@ -170,6 +210,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hazırsın"
+          }
+        }
+      }
+    },
+    "Amount (ml)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miktar (ml)"
           }
         }
       }
@@ -324,6 +374,16 @@
         }
       }
     },
+    "Choose one small step. The rest can wait." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir küçük adım seç. Geri kalanı bekleyebilir."
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "tr" : {
@@ -424,6 +484,16 @@
         }
       }
     },
+    "Custom amount" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özel miktar"
+          }
+        }
+      }
+    },
     "Delete" : {
       "localizations" : {
         "tr" : {
@@ -444,6 +514,26 @@
         }
       }
     },
+    "Delete meal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğünü sil"
+          }
+        }
+      }
+    },
+    "Delete this meal?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu öğün silinsin mi?"
+          }
+        }
+      }
+    },
     "Deleting account" : {
       "localizations" : {
         "tr" : {
@@ -460,6 +550,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Akşam yemeği"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitti"
           }
         }
       }
@@ -500,6 +600,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydetmek için bir ad gir."
+          }
+        }
+      }
+    },
+    "Enter an amount between %lld and %lld ml." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ile %lld ml arasında bir miktar gir."
           }
         }
       }
@@ -610,6 +720,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verildi"
+          }
+        }
+      }
+    },
+    "Good afternoon" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İyi günler"
+          }
+        }
+      }
+    },
+    "Good afternoon, %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İyi günler, %@"
+          }
+        }
+      }
+    },
+    "Good evening" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İyi akşamlar"
+          }
+        }
+      }
+    },
+    "Good evening, %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İyi akşamlar, %@"
+          }
+        }
+      }
+    },
+    "Good morning" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günaydın"
+          }
+        }
+      }
+    },
+    "Good morning, %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günaydın, %@"
           }
         }
       }
@@ -814,6 +984,16 @@
         }
       }
     },
+    "Less sleep" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha az uyku"
+          }
+        }
+      }
+    },
     "Let’s begin" : {
       "localizations" : {
         "tr" : {
@@ -830,6 +1010,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bi’yi sana özel kılalım."
+          }
+        }
+      }
+    },
+    "Loading your day…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günün yükleniyor…"
           }
         }
       }
@@ -910,6 +1100,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ruh hali"
+          }
+        }
+      }
+    },
+    "More sleep" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla uyku"
           }
         }
       }
@@ -1104,6 +1304,26 @@
         }
       }
     },
+    "Progress, not perfection." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mükemmellik değil, ilerleme."
+          }
+        }
+      }
+    },
+    "Quick add" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hızlı ekle"
+          }
+        }
+      }
+    },
     "Remove a glass" : {
       "localizations" : {
         "tr" : {
@@ -1150,6 +1370,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydet"
+          }
+        }
+      }
+    },
+    "Saved" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedildi"
+          }
+        }
+      }
+    },
+    "Saving…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydediliyor…"
           }
         }
       }
@@ -1260,6 +1500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uyku kalitesi"
+          }
+        }
+      }
+    },
+    "Small sips make a big difference." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küçük yudumlar büyük fark yaratır."
           }
         }
       }
@@ -1384,6 +1634,26 @@
         }
       }
     },
+    "This evening" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu akşam"
+          }
+        }
+      }
+    },
+    "This morning" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sabah"
+          }
+        }
+      }
+    },
     "This permanently deletes your account and everything you logged. Enter your password to confirm." : {
       "localizations" : {
         "tr" : {
@@ -1440,6 +1710,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar dene"
+          }
+        }
+      }
+    },
+    "Undo (−%@)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri al (−%@)"
+          }
+        }
+      }
+    },
+    "Undo last glass" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son bardağı geri al"
           }
         }
       }

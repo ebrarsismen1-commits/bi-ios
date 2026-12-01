@@ -73,12 +73,18 @@ final class TodayModel {
             isLoaded = false
             waterLog = []
         }
+        // A snapshot of the day before can still arrive after the switch; it is not today's.
+        let key = date
         cancels = [
-            backend.observeDay(uid: uid, date: date) { [weak self] day in
-                self?.day = day
-                self?.isLoaded = true
+            backend.observeDay(uid: uid, date: key) { [weak self] day in
+                guard let self, self.date == key else { return }
+                self.day = day
+                self.isLoaded = true
             },
-            backend.observeMeals(uid: uid, date: date) { [weak self] meals in self?.meals = meals },
+            backend.observeMeals(uid: uid, date: key) { [weak self] meals in
+                guard let self, self.date == key else { return }
+                self.meals = meals
+            },
         ]
     }
 
@@ -129,7 +135,11 @@ final class TodayModel {
         _ = await save { try await backend.deleteMeal(uid: uid, date: date, id: meal.id) }
     }
 
+    /// One save at a time: a second one would be checked against a total that is about to change.
     private func save(_ work: () async throws -> Void) async -> Bool {
+        guard !isSaving else { return false }
+        // The app may have stayed open past midnight; what is logged now belongs to the new day.
+        if !cancels.isEmpty { start() }
         isSaving = true
         saveFailed = false
         defer { isSaving = false }
