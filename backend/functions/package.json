@@ -1,0 +1,27 @@
+{
+  "name": "bi-functions",
+  "version": "0.0.0",
+  "private": true,
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run test/logic.test.ts",
+    "test:rules": "firebase emulators:exec --config ../firebase.json --only firestore --project demo-bi \"vitest run test/rules.test.ts\"",
+    "test:e2e": "npm run build && firebase emulators:exec --config ../firebase.json --only auth,firestore,functions --project demo-bi \"vitest run test/e2e.test.ts --testTimeout=60000\"",
+    "seed:emulator": "npm run build && FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 GCLOUD_PROJECT=demo-bi node lib/seed.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.4.0",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "@types/node": "^22.19.0",
+    "firebase": "^12.19.0",
+    "typescript": "~6.0.3",
+    "vitest": "4.1.11"
+  }
+}

@@ -1,0 +1,190 @@
+rules_version = '2';
+
+// bi’ security rules.
+//
+// A person reads and writes only their own tree, `users/{uid}`, and only with a verified email.
+// They own the profile, consent and days. Meals are created by `saveMealEntry`; coins,
+// owned pieces, purchases and suggestions are written only by Cloud Functions.
+// Anything not named here is refused.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+
+    function incoming() { return request.resource.data; }
+
+    function changedKeys() { return incoming().diff(resource.data).affectedKeys(); }
+
+    function isScore(value) { return value is int && value >= 1 && value <= 10; }
+
+    function hasHealthConsent(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)/consent/current).data.healthData == true;
+    }
+
+    // The shared Ada catalog.
+    match /adan_items/{itemId} {
+      allow read: if request.auth != null;
+    }
+
+    match /users/{uid} {
+      function validPreferences(preferences, mustBeAnswered) {
+        return preferences is map
+          && preferences.keys().hasOnly(['interests', 'primaryGoal'])
+          && preferences.keys().hasAll(['interests', 'primaryGoal'])
+          && preferences.interests is list
+          && preferences.interests.hasOnly(['nutrition', 'mental_wellbeing', 'sleep', 'movement', 'routine', 'general_wellbeing'])
+          && preferences.interests.toSet().size() == preferences.interests.size()
+          && (preferences.primaryGoal in ['more_energy', 'healthier_habits', 'better_nutrition', 'better_sleep', 'manage_stress', 'balanced_life']
+              || (!mustBeAnswered && preferences.primaryGoal == null))
+          && (!mustBeAnswered || preferences.interests.size() >= 1);
+      }
+
+      function validNewProfile() {
+        let data = incoming();
+        return data.keys().hasOnly(['schemaVersion', 'uid', 'email', 'onboarding', 'preferences', 'locale', 'timezone', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['schemaVersion', 'uid', 'email', 'onboarding', 'preferences', 'locale', 'timezone', 'createdAt', 'updatedAt'])
+          && data.schemaVersion == 1
+          && data.uid == uid
+          && data.email == request.auth.token.email
+          && data.onboarding.keys().hasOnly(['completed', 'completedAt'])
+          && data.onboarding.completed == false
+          && data.onboarding.completedAt == null
+          && validPreferences(data.preferences, false)
+          && data.locale is string && data.locale.size() <= 10
+          && data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64
+          && data.createdAt == request.time
+          && data.updatedAt == request.time;
+      }
+
+      // Onboarding is completed once, with a name, an interest and a goal, and never goes back.
+      function validOnboarding() {
+        let data = incoming();
+        return data.onboarding == resource.data.onboarding
+          || (resource.data.onboarding.completed == false
+              && data.onboarding.keys().hasOnly(['completed', 'completedAt'])
+              && data.onboarding.completed == true
+              && data.onboarding.completedAt == request.time
+              && 'displayName' in data);
+      }
+
+      function validProfileUpdate() {
+        let data = incoming();
+        return changedKeys().hasOnly(['displayName', 'preferences', 'onboarding', 'updatedAt'])
+          && data.updatedAt == request.time
+          && (!('displayName' in data) || (data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50))
+          && validOnboarding()
+          && validPreferences(data.preferences, data.onboarding.completed);
+      }
+
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid) && validNewProfile();
+      allow update: if isOwner(uid) && validProfileUpdate();
+
+      // Explicit consent, one answer per purpose. A changed answer carries the server's time.
+      match /consent/current {
+        function answered(purpose) {
+          let data = incoming();
+          let at = purpose + 'At';
+          return data[purpose] is bool
+            && (data[at] == request.time
+                || (resource != null && resource.data[purpose] == data[purpose] && resource.data[at] == data[at]));
+        }
+
+        function validConsent() {
+          let data = incoming();
+          return data.keys().hasOnly(['schemaVersion', 'textVersion', 'updatedAt', 'healthData', 'healthDataAt', 'aiTransfer', 'aiTransferAt'])
+            && data.keys().hasAll(['schemaVersion', 'textVersion', 'updatedAt', 'healthData', 'healthDataAt', 'aiTransfer', 'aiTransferAt'])
+            && data.schemaVersion == 1
+            && data.textVersion is string && data.textVersion.size() >= 1 && data.textVersion.size() <= 20
+            && data.updatedAt == request.time
+            && answered('healthData')
+            && answered('aiTransfer');
+        }
+
+        allow get: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validConsent();
+      }
+
+      // Every change of an answer, kept forever: lines are added, never changed or removed.
+      match /consent_log/{entryId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && incoming().keys().hasOnly(['purpose', 'granted', 'textVersion', 'at'])
+          && incoming().keys().hasAll(['purpose', 'granted', 'textVersion', 'at'])
+          && incoming().purpose in ['healthData', 'aiTransfer']
+          && incoming().granted is bool
+          && incoming().textVersion is string && incoming().textVersion.size() <= 20
+          && incoming().at == request.time;
+      }
+
+      // One document per local day. Nothing is logged without health-data consent.
+      match /days/{date} {
+        function validCheckIn(part) {
+          let data = incoming();
+          return !(part in data)
+            || (data[part] is map
+                && data[part].keys().hasOnly(['energy', 'mood', 'stress', 'completedAt'])
+                && (!('energy' in data[part]) || isScore(data[part].energy))
+                && (!('mood' in data[part]) || isScore(data[part].mood))
+                && (!('stress' in data[part]) || isScore(data[part].stress))
+                // Stamped once with the server's time, then never changed.
+                && (!('completedAt' in data[part])
+                    || (part in resource.data && 'completedAt' in resource.data[part]
+                        ? data[part].completedAt == resource.data[part].completedAt
+                        : data[part].completedAt == request.time)));
+        }
+
+        function validSections() {
+          let data = incoming();
+          return (!('sleep' in data)
+              || (data.sleep is map
+                  && data.sleep.keys().hasOnly(['durationMinutes', 'quality'])
+                  && data.sleep.keys().hasAll(['durationMinutes', 'quality'])
+                  && data.sleep.durationMinutes is int && data.sleep.durationMinutes >= 1 && data.sleep.durationMinutes <= 1440
+                  && isScore(data.sleep.quality)))
+            && validCheckIn('morning')
+            && validCheckIn('evening')
+            && (!('checkins' in data)
+              || (data.checkins is map
+                  && data.checkins.keys().hasOnly(['morningCompleted', 'eveningCompleted'])
+                  && data.checkins.get('morningCompleted', true) is bool
+                  && data.checkins.get('eveningCompleted', true) is bool))
+            && (!('hydration' in data)
+              || (data.hydration is map
+                  && data.hydration.keys().hasOnly(['amountMl'])
+                  && data.hydration.amountMl is int && data.hydration.amountMl >= 0 && data.hydration.amountMl <= 20000));
+        }
+
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && hasHealthConsent(uid)
+          && date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && incoming().keys().hasOnly(['date', 'timezone', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasAll(['date', 'timezone', 'createdAt', 'updatedAt'])
+          && incoming().date == date
+          && incoming().timezone is string && incoming().timezone.size() >= 1 && incoming().timezone.size() <= 64
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(uid)
+          && hasHealthConsent(uid)
+          && changedKeys().hasOnly(['sleep', 'morning', 'evening', 'checkins', 'hydration', 'updatedAt'])
+          && incoming().updatedAt == request.time
+          && validSections();
+
+        // Created by `saveMealEntry`. The person can read and remove their own.
+        match /meals/{mealId} {
+          allow read, delete: if isOwner(uid);
+        }
+      }
+
+      // Written only by Cloud Functions.
+      match /wallet/{document} { allow read: if isOwner(uid); }
+      match /inventory/{document} { allow read: if isOwner(uid); }
+      match /recommendations/{document} { allow read: if isOwner(uid); }
+    }
+  }
+}
