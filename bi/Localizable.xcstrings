@@ -21,6 +21,16 @@
         }
       }
     },
+    "%lld more coins" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jeton daha"
+          }
+        }
+      }
+    },
     "%lld of 10" : {
       "localizations" : {
         "tr" : {
@@ -1990,6 +2000,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adan seni bekliyor"
+          }
+        }
+      }
+    },
+    "Your island, %lld pieces" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adan, %lld parça"
+          }
+        }
+      }
+    },
+    "Your last 7 days" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 7 günün"
           }
         }
       }

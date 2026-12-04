@@ -8,6 +8,8 @@ struct PillButtonStyle: ButtonStyle {
     }
 
     let kind: Kind
+    /// A shorter pill, for a button inside a card.
+    var isCompact = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -16,7 +18,7 @@ struct PillButtonStyle: ButtonStyle {
             .foregroundStyle(kind == .primary ? Theme.onPrimary : Theme.textPrimary)
             .padding(.horizontal, Theme.Space.large)
             .padding(.vertical, Theme.Space.small)
-            .frame(maxWidth: .infinity, minHeight: Theme.Size.control)
+            .frame(maxWidth: .infinity, minHeight: isCompact ? Theme.Size.compactControl : Theme.Size.control)
             .background(kind == .primary ? Theme.primary : Theme.surface, in: Capsule())
             .overlay {
                 if kind == .secondary {
@@ -29,7 +31,9 @@ struct PillButtonStyle: ButtonStyle {
 }
 
 extension ButtonStyle where Self == PillButtonStyle {
-    static func pill(_ kind: PillButtonStyle.Kind) -> PillButtonStyle { PillButtonStyle(kind: kind) }
+    static func pill(_ kind: PillButtonStyle.Kind, compact: Bool = false) -> PillButtonStyle {
+        PillButtonStyle(kind: kind, isCompact: compact)
+    }
 }
 
 /// The one filled button on a screen. Shows a spinner while `isBusy`.
@@ -116,5 +120,16 @@ struct MessageBox: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Theme.Space.medium)
             .background(isError ? Theme.errorSoft : Theme.surfaceSelected, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+    }
+}
+
+extension View {
+    /// Keeps scrolled content from showing through the status bar on a screen without a navigation bar.
+    func statusBarBackdrop() -> some View {
+        safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear
+                .frame(height: 0)
+                .background(Theme.background, ignoresSafeAreaEdges: .top)
+        }
     }
 }

@@ -75,6 +75,12 @@ enum Theme {
     enum Size {
         /// Height of text fields and filled buttons.
         static let control: CGFloat = 54
+        /// Height of a button inside a card, and the smallest thing a finger should have to hit.
+        static let compactControl: CGFloat = 44
+        /// Side of a small drawing in a row of them.
+        static let thumbnail: CGFloat = 72
+        /// Height of the drawing on a shop card.
+        static let artwork: CGFloat = 104
         /// Height of an illustration at the top of a screen.
         static let hero: CGFloat = 240
     }

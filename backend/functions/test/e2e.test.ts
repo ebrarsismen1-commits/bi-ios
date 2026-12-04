@@ -114,7 +114,7 @@ describe("the backend, end to end", () => {
     expect(await call("bootstrapAdan")).toEqual({ ready: true });
     expect(await wallet()).toMatchObject({ balance: 12 });
 
-    const glasshouse = { itemId: "botanical_garden_glasshouse", variantId: "arched_forest", quantity: 1 };
+    const glasshouse = { itemId: "botanical_garden_glasshouse", variantId: "default", quantity: 1 };
     expect(await code(call("purchaseAdanItem", { requestId: "r1", ...glasshouse }))).toBe("insufficient-coins");
     expect(await code(call("purchaseAdanItem", { requestId: "r1", ...glasshouse, variantId: "pink" }))).toBe("variant-unavailable");
     expect(await code(call("purchaseAdanItem", { requestId: "r1", itemId: "nothing", variantId: "x" }))).toBe("item-not-found");
@@ -124,7 +124,7 @@ describe("the backend, end to end", () => {
     expect(await call("purchaseAdanItem", { requestId: "r1", ...glasshouse })).toMatchObject({ status: "already_purchased" });
     expect(await code(call("purchaseAdanItem", { requestId: "r2", ...glasshouse }))).toBe("already-owned");
 
-    const path = { itemId: "botanical_stone_path", variantId: "cut_stone" };
+    const path = { itemId: "botanical_stone_path", variantId: "default" };
     await call("purchaseAdanItem", { requestId: "r3", ...path });
     await call("purchaseAdanItem", { requestId: "r4", ...path });
 

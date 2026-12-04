@@ -383,3 +383,35 @@ struct LaunchTests {
         #expect(backend.profileReads == 1)
     }
 }
+
+struct IslandLayoutTests {
+    private func item(_ id: String, price: Int, unique: Bool = false) -> AdaItem {
+        AdaItem(id: id, nameEnglish: id, nameTurkish: id, price: price, variantID: "default", isUnique: unique)
+    }
+
+    @Test func anEmptyIslandHasNoPieces() {
+        #expect(IslandLayout.placements(owned: []).isEmpty)
+    }
+
+    @Test func buildingsTakeTheCentralSpotsAndAreTheLargest() {
+        let placements = IslandLayout.placements(owned: [(item("path", price: 60), 2), (item("spa", price: 1200, unique: true), 1)])
+        #expect(placements.count == 3)
+        let spa = placements.first { $0.itemID == "spa" }
+        #expect(spa?.id == 0)
+        #expect(spa?.width == 0.24)
+        #expect(placements.filter { $0.itemID == "path" }.map(\.id).sorted() == [1, 2])
+    }
+
+    @Test func piecesAreDrawnBackToFrontAndStopWhenTheSpotsRunOut() {
+        let placements = IslandLayout.placements(owned: [(item("grass", price: 65), 50)])
+        #expect(placements.count == IslandLayout.spots.count)
+        #expect(placements.map(\.y) == placements.map(\.y).sorted())
+        #expect(Set(placements.map(\.id)).count == placements.count)
+    }
+
+    @Test func theSamePiecesAlwaysLandOnTheSameSpots() {
+        let owned = [(item("b", price: 100), 1), (item("a", price: 100), 1), (item("tree", price: 220), 1)]
+        #expect(IslandLayout.placements(owned: owned) == IslandLayout.placements(owned: owned.reversed()))
+        #expect(IslandLayout.placements(owned: owned).first { $0.itemID == "tree" }?.id == 0)
+    }
+}

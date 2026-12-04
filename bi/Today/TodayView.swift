@@ -35,6 +35,7 @@ struct TodayView: View {
                 .padding(Theme.Space.large)
             }
             .background(Theme.background)
+            .statusBarBackdrop()
             .navigationTitle("Today")
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
