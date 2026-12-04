@@ -12,6 +12,7 @@ struct ProfileView: View {
 
     @Environment(SessionModel.self) private var session
     @Environment(AccountModel.self) private var account
+    @Environment(AdaModel.self) private var ada
     @State private var sheet: Sheet?
     @State private var password = ""
     @State private var isConfirmingDeletion = false
@@ -32,7 +33,13 @@ struct ProfileView: View {
                         .font(.body)
                         .foregroundStyle(Theme.textSecondary)
                 }
-                ProfileCard(name: account.profile.displayName, email: account.user.email, goal: account.profile.primaryGoal)
+                ProfileCard(
+                    name: account.profile.displayName, email: account.user.email,
+                    goal: account.profile.primaryGoal, interests: account.profile.interests
+                )
+                if ada.phase == .ready {
+                    islandSummary
+                }
                 group("Profile") {
                     ProfileRow(
                         title: "My goals", systemImage: "flag",
@@ -58,6 +65,8 @@ struct ProfileView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Theme.background)
+        .statusBarBackdrop()
+        .task { await ada.load() }
         .sheet(item: $sheet, onDismiss: { account.saveFailed = false }) { sheet in
             switch sheet {
             case .goals: GoalsSheet()
@@ -81,6 +90,18 @@ struct ProfileView: View {
             VStack(spacing: 0, content: rows)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
                 .overlay { RoundedRectangle(cornerRadius: Theme.Radius.card).strokeBorder(Theme.hairline) }
+        }
+    }
+
+    /// Where the island stands: coins to spend and pieces already on it.
+    private var islandSummary: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.small) {
+            Eyebrow(text: "Your island", color: Theme.textSecondary)
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: Theme.Space.medium) {
+                StatTile(value: ada.island.coins, label: "Coins", systemImage: "circle.fill", tint: .sun)
+                StatTile(value: ada.island.ownedItemIDs.count, label: "Pieces", systemImage: "leaf", tint: .sage)
+            }
         }
     }
 
@@ -128,10 +149,34 @@ private struct ProfileCard: View {
     let name: String?
     let email: String?
     let goal: PrimaryGoal?
+    let interests: [Interest]
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
 
     var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.medium) {
+            identity
+            if !interests.isEmpty {
+                FlowLayout(spacing: Theme.Space.small) {
+                    ForEach(interests, id: \.self) { interest in
+                        Text(interest.title)
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(Theme.textPrimary)
+                            .padding(.horizontal, Theme.Space.medium - Theme.Space.xSmall)
+                            .padding(.vertical, Theme.Space.small - Theme.Space.xSmall / 2)
+                            .background(Theme.surface, in: Capsule())
+                    }
+                }
+            }
+        }
+        .padding(Theme.Space.large)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: Theme.Radius.large))
+        .overlay { RoundedRectangle(cornerRadius: Theme.Radius.large).strokeBorder(Theme.hairline) }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var identity: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.medium))
             : AnyLayout(HStackLayout(alignment: .center, spacing: Theme.Space.medium))
@@ -162,10 +207,31 @@ private struct ProfileCard: View {
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(Theme.Space.large)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: Theme.Radius.large))
-        .overlay { RoundedRectangle(cornerRadius: Theme.Radius.large).strokeBorder(Theme.hairline) }
+    }
+}
+
+/// One number about the person with what it counts.
+private struct StatTile: View {
+    let value: Int
+    let label: LocalizedStringKey
+    let systemImage: String
+    let tint: Theme.Tint
+
+    var body: some View {
+        HStack(spacing: Theme.Space.medium) {
+            SymbolBadge(systemImage: systemImage, tint: tint)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(value, format: .number)
+                    .font(Theme.Typeface.heading)
+                    .foregroundStyle(Theme.textPrimary)
+                    .contentTransition(.numericText())
+                Text(label)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .todayCard()
         .accessibilityElement(children: .combine)
     }
 }

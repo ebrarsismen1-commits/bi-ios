@@ -152,6 +152,17 @@ struct TodayModelTests {
         #expect(today.day?.evening == nil)
     }
 
+    @Test func sleepIsSavedOnItsOwnWithoutACheckIn() async {
+        let backend = FakeBackend()
+        let today = model(backend)
+        #expect(await today.saveSleep(minutes: 480, quality: 7))
+        #expect(today.day?.sleepMinutes == 480)
+        #expect(today.day?.sleepQuality == 7)
+        #expect(today.day?.morning == nil)
+        #expect(today.progress.done == 1)
+        #expect(await !today.saveSleep(minutes: 0, quality: 7))
+    }
+
     @Test func savingACheckInAgainKeepsItsFirstCompletionTime() async {
         let backend = FakeBackend()
         let today = model(backend)

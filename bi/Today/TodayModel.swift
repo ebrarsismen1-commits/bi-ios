@@ -50,6 +50,8 @@ final class TodayModel {
 
     var waterMl: Int { day?.waterMl ?? 0 }
 
+    var progress: DayProgress { DayProgress(day: day, mealCount: meals.count) }
+
     /// Whether this much water can still be logged today.
     func canAddWater(_ ml: Int) -> Bool {
         ml > 0 && DayPatch.water(currentMl: day?.waterMl, deltaMl: ml) != nil
@@ -101,6 +103,12 @@ final class TodayModel {
             guard let sleepPatch = DayPatch.sleep(minutes: sleep.minutes, quality: sleep.quality) else { return false }
             patch = patch.merging(sleepPatch)
         }
+        return await save { try await backend.save(patch, uid: uid, date: date, timeZone: timeZone.identifier) }
+    }
+
+    /// Saves last night's sleep on its own, without a check-in.
+    func saveSleep(minutes: Int, quality: Int) async -> Bool {
+        guard let patch = DayPatch.sleep(minutes: minutes, quality: quality) else { return false }
         return await save { try await backend.save(patch, uid: uid, date: date, timeZone: timeZone.identifier) }
     }
 

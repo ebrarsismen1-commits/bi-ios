@@ -56,6 +56,17 @@ enum Theme {
     /// Behind an illustration. The drawings carry this cream themselves, in both schemes.
     static let illustration = Color(light: 0xF5F3EA, dark: 0xF5F3EA)
 
+    /// The color of one kind of record: `ink` for its symbol and marks, `soft` for the ground behind them.
+    struct Tint: Sendable {
+        let ink: Color
+        let soft: Color
+
+        static let accent = Tint(ink: Theme.textAccent, soft: Theme.accentSoft)
+        static let sage = Tint(ink: Color(light: 0x56704A, dark: 0xA9C3A0), soft: Color(light: 0xEBF0E3, dark: 0x1F2620))
+        static let water = Tint(ink: Color(light: 0x3A7A90, dark: 0x8EC5D6), soft: Color(light: 0xE4F1F5, dark: 0x17272D))
+        static let sun = Tint(ink: Color(light: 0x96690F, dark: 0xE6B450), soft: Color(light: 0xFBF1DA, dark: 0x2C2516))
+    }
+
     enum Space {
         static let xSmall: CGFloat = 4
         static let small: CGFloat = 8
@@ -77,6 +88,8 @@ enum Theme {
         static let control: CGFloat = 54
         /// Height of a button inside a card, and the smallest thing a finger should have to hit.
         static let compactControl: CGFloat = 44
+        /// Side of the ring that shows how much of today is logged.
+        static let ring: CGFloat = 56
         /// Side of a small drawing in a row of them.
         static let thumbnail: CGFloat = 72
         /// Height of the drawing on a shop card.

@@ -155,3 +155,29 @@ struct TodayScreenModelTests {
         #expect(today.waterLog.isEmpty)
     }
 }
+
+struct DayProgressTests {
+    @Test func eachKindOfRecordCountsOnce() {
+        #expect(DayProgress(day: nil, mealCount: 0).done == 0)
+        let morning = Day(date: "2026-11-30", morning: CheckIn(energy: 5, mood: 5, stress: 5, isCompleted: true))
+        #expect(DayProgress(day: morning, mealCount: 0).done == 1)
+        let both = Day(date: "2026-11-30", morning: morning.morning, evening: morning.morning)
+        #expect(DayProgress(day: both, mealCount: 3).done == 2)
+    }
+
+    @Test func anUnfinishedCheckInAndEmptyWaterDoNotCount() {
+        let day = Day(date: "2026-11-30", morning: CheckIn(energy: 5), waterMl: 0)
+        #expect(DayProgress(day: day, mealCount: 0).done == 0)
+    }
+
+    @Test func theDayIsCompleteWithAllFour() {
+        let day = Day(
+            date: "2026-11-30", sleepMinutes: 450, sleepQuality: 7,
+            evening: CheckIn(energy: 5, mood: 5, stress: 5, isCompleted: true), waterMl: 250
+        )
+        let progress = DayProgress(day: day, mealCount: 1)
+        #expect(progress.isComplete)
+        #expect(progress.fraction == 1)
+        #expect(DayProgress(day: day, mealCount: 0).fraction == 0.75)
+    }
+}

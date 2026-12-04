@@ -123,6 +123,60 @@ struct MessageBox: View {
     }
 }
 
+/// A symbol on a round ground in its record's color. Filled once the thing is done.
+struct SymbolBadge: View {
+    let systemImage: String
+    var tint = Theme.Tint.accent
+    var isFilled = false
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.body.weight(.medium))
+            .foregroundStyle(isFilled ? Theme.surface : tint.ink)
+            .frame(width: Theme.Size.compactControl, height: Theme.Size.compactControl)
+            .background(isFilled ? tint.ink : tint.soft, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// Lays its views out left to right and starts a new line when one is full, like words in a paragraph.
+struct FlowLayout: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        let rows = rows(of: subviews, in: width)
+        let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+        return CGSize(width: proposal.width ?? (rows.map(\.width).max() ?? 0), height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in rows(of: subviews, in: bounds.width) {
+            var x = bounds.minX
+            for index in row.indices {
+                let size = subviews[index].sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private func rows(of subviews: Subviews, in width: CGFloat) -> [(indices: [Int], width: CGFloat, height: CGFloat)] {
+        var rows: [(indices: [Int], width: CGFloat, height: CGFloat)] = []
+        for index in subviews.indices {
+            let size = subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil))
+            if let last = rows.last, last.width + spacing + size.width <= width {
+                rows[rows.count - 1] = (last.indices + [index], last.width + spacing + size.width, max(last.height, size.height))
+            } else {
+                rows.append(([index], size.width, size.height))
+            }
+        }
+        return rows
+    }
+}
+
 extension View {
     /// Keeps scrolled content from showing through the status bar on a screen without a navigation bar.
     func statusBarBackdrop() -> some View {

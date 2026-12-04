@@ -7,8 +7,12 @@ struct MealsView: View {
     @State private var description = ""
     @State private var mealToDelete: Meal?
     @FocusState private var noteIsFocused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private let columns = [GridItem(.flexible(), spacing: Theme.Space.small), GridItem(.flexible())]
+    /// The four kinds side by side; two rows when the text is very large.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: Theme.Space.small, alignment: .top), count: typeSize.isAccessibilitySize ? 2 : 4)
+    }
 
     var body: some View {
         ScrollView {
@@ -47,11 +51,10 @@ struct MealsView: View {
             Eyebrow(text: "Add a meal", color: Theme.textSecondary)
             LazyVGrid(columns: columns, spacing: Theme.Space.small) {
                 ForEach(MealType.allCases, id: \.self) { choice in
-                    TodayChip(title: choice.title, systemImage: choice.systemImage, isSelected: type == choice) {
-                        type = choice
-                    }
+                    MealTypeTile(type: choice, isSelected: type == choice) { type = choice }
                 }
             }
+            .sensoryFeedback(.selection, trigger: type)
             TextField("What did you eat?", text: $description, axis: .vertical)
                 .lineLimit(3...8)
                 .focused($noteIsFocused)
@@ -119,6 +122,38 @@ struct MealsView: View {
     }
 }
 
+/// One kind of meal to choose: its symbol over its name. The chosen one is filled.
+private struct MealTypeTile: View {
+    let type: MealType
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: Theme.Space.small) {
+                Image(systemName: type.systemImage)
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? Theme.onPrimary : Theme.Tint.sun.ink)
+                    .accessibilityHidden(true)
+                Text(type.title)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(isSelected ? Theme.onPrimary : Theme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .padding(.horizontal, Theme.Space.xSmall)
+            .frame(maxWidth: .infinity, minHeight: Theme.Size.thumbnail)
+            .background(isSelected ? Theme.primary : Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+            .overlay {
+                if !isSelected { RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(Theme.hairline) }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.control))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
 /// One logged meal with the button that removes it.
 private struct MealRow: View {
     let meal: Meal
@@ -126,13 +161,15 @@ private struct MealRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Theme.Space.medium) {
-            Image(systemName: meal.type.systemImage)
-                .foregroundStyle(Theme.textAccent)
-                .padding(Theme.Space.small)
-                .background(Theme.accentSoft, in: Circle())
-                .accessibilityHidden(true)
+            SymbolBadge(systemImage: meal.type.systemImage, tint: .sun)
             VStack(alignment: .leading, spacing: Theme.Space.xSmall) {
-                Text(meal.type.title)
+                HStack(spacing: Theme.Space.small) {
+                    Text(meal.type.title)
+                    if let loggedAt = meal.loggedAt {
+                        Text(verbatim: "·")
+                        Text(loggedAt, format: .dateTime.hour().minute())
+                    }
+                }
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
                 Text(verbatim: meal.description)

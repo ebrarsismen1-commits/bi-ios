@@ -21,6 +21,21 @@ nonisolated enum Greeting: Equatable, Sendable {
     }
 }
 
+/// How much of today is logged. The check-in, sleep, water and meals each count once.
+nonisolated struct DayProgress: Equatable, Sendable {
+    static let steps = 4
+    let done: Int
+
+    init(day: Day?, mealCount: Int) {
+        let checkedIn = day?.morning?.isCompleted == true || day?.evening?.isCompleted == true
+        let logged = [checkedIn, day?.sleepMinutes != nil, (day?.waterMl ?? 0) > 0, mealCount > 0]
+        done = logged.count { $0 }
+    }
+
+    var fraction: Double { Double(done) / Double(Self.steps) }
+    var isComplete: Bool { done == Self.steps }
+}
+
 /// One day in the week strip.
 nonisolated struct WeekDay: Equatable, Identifiable, Sendable {
     /// The day's key, `YYYY-MM-DD`.

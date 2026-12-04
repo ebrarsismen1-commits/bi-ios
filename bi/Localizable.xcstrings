@@ -31,6 +31,16 @@
         }
       }
     },
+    "%lld of %lld logged today" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün %2$lld adımdan %1$lld tanesi tamam"
+          }
+        }
+      }
+    },
     "%lld of 10" : {
       "localizations" : {
         "tr" : {
@@ -210,6 +220,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adını ekle"
+          }
+        }
+      }
+    },
+    "All four are in today. Rest easy." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün dördü de tamam. İçin rahat olsun."
           }
         }
       }
@@ -559,7 +579,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akşam yemeği"
+            "value" : "Akşam"
           }
         }
       }
@@ -814,6 +834,16 @@
         }
       }
     },
+    "How did you sleep?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nasıl uyudun?"
+          }
+        }
+      }
+    },
     "How do you feel?" : {
       "localizations" : {
         "tr" : {
@@ -1049,7 +1079,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öğle yemeği"
+            "value" : "Öğle"
           }
         }
       }
@@ -1194,6 +1224,16 @@
         }
       }
     },
+    "Not yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz yok"
+          }
+        }
+      }
+    },
     "Nothing here yet." : {
       "localizations" : {
         "tr" : {
@@ -1284,6 +1324,16 @@
         }
       }
     },
+    "Pieces" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parça"
+          }
+        }
+      }
+    },
     "Please choose a stronger password (at least 8 characters)." : {
       "localizations" : {
         "tr" : {
@@ -1360,6 +1410,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şifreyi sıfırla"
+          }
+        }
+      }
+    },
+    "Roughly is fine. Half hours are enough." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşık olması yeterli. Yarım saatler yeter."
           }
         }
       }
@@ -1990,6 +2050,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hedefin"
+          }
+        }
+      }
+    },
+    "Your island" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adan"
           }
         }
       }

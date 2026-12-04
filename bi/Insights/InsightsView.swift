@@ -87,20 +87,6 @@ struct InsightsView: View {
     }
 }
 
-/// A symbol on a soft round ground.
-private struct SymbolBadge: View {
-    let systemImage: String
-
-    var body: some View {
-        Image(systemName: systemImage)
-            .font(.body.weight(.medium))
-            .foregroundStyle(Theme.textAccent)
-            .frame(width: Theme.Size.compactControl, height: Theme.Size.compactControl)
-            .background(Theme.accentSoft, in: Circle())
-            .accessibilityHidden(true)
-    }
-}
-
 /// One metric: its average, which way it moved, and how many of the seven days have a value.
 private struct TrendCard: View {
     let trend: Trend

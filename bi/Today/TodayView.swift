@@ -22,15 +22,8 @@ struct TodayView: View {
                     WeekStripView(days: today.week())
                     tiles
                     banner
-                    NavigationLink(value: Route.insights) {
-                        Card(title: "Insights", detail: Text("How your last 7 days look"), systemImage: "chart.line.uptrend.xyaxis") {
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(Theme.textMuted)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    .buttonStyle(.plain)
+                    NavigationLink(value: Route.insights) { insightsLink }
+                        .buttonStyle(.plain)
                 }
                 .padding(Theme.Space.large)
             }
@@ -41,7 +34,7 @@ struct TodayView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .checkIn: CheckInView()
-                case .sleep: CheckInView(opening: .morning)
+                case .sleep: SleepView()
                 case .water: WaterView()
                 case .meals: MealsView()
                 case .insights: InsightsView()
@@ -50,22 +43,64 @@ struct TodayView: View {
         }
     }
 
+    /// The date and the greeting, with how much of today is logged beside them.
     private var header: some View {
         VStack(alignment: .leading, spacing: Theme.Space.small) {
-            Text(today.displayDate, format: .dateTime.weekday(.wide).day().month(.wide))
-                .font(Theme.Typeface.eyebrow)
-                .tracking(Theme.Typeface.eyebrowTracking)
-                .textCase(.uppercase)
-                .foregroundStyle(Theme.textAccent)
-            Text(greeting)
-                .font(Theme.Typeface.title)
-                .foregroundStyle(Theme.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text("Choose one small step. The rest can wait.")
-                .font(.body)
-                .foregroundStyle(Theme.textSecondary)
+            HStack(alignment: .center, spacing: Theme.Space.medium) {
+                VStack(alignment: .leading, spacing: Theme.Space.small) {
+                    Text(today.displayDate, format: .dateTime.weekday(.wide).day().month(.wide))
+                        .font(Theme.Typeface.eyebrow)
+                        .tracking(Theme.Typeface.eyebrowTracking)
+                        .textCase(.uppercase)
+                        .foregroundStyle(Theme.textAccent)
+                    Text(greeting)
+                        .font(Theme.Typeface.title)
+                        .foregroundStyle(Theme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if today.isLoaded {
+                    DayRing(progress: today.progress)
+                        .transition(.opacity)
+                }
+            }
+            Group {
+                if today.progress.isComplete {
+                    Text("All four are in today. Rest easy.")
+                } else {
+                    Text("Choose one small step. The rest can wait.")
+                }
+            }
+            .font(.body)
+            .foregroundStyle(Theme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
         }
+        .animation(.default, value: today.isLoaded)
+    }
+
+    private var insightsLink: some View {
+        HStack(spacing: Theme.Space.medium) {
+            SymbolBadge(systemImage: "chart.line.uptrend.xyaxis", tint: .sage)
+            VStack(alignment: .leading, spacing: Theme.Space.xSmall) {
+                Text("Insights")
+                    .font(Theme.Typeface.heading)
+                    .foregroundStyle(Theme.textPrimary)
+                Text("How your last 7 days look")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.textSecondary)
+                    .multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.textMuted)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .todayCard()
+        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.card))
+        .accessibilityElement(children: .combine)
     }
 
     private var greeting: LocalizedStringKey {
@@ -85,16 +120,21 @@ struct TodayView: View {
         let count = typeSize.isAccessibilitySize ? 1 : 2
         let columns = Array(repeating: GridItem(.flexible(), spacing: Theme.Space.medium, alignment: .top), count: count)
         return LazyVGrid(columns: columns, spacing: Theme.Space.medium) {
-            tile(.checkIn, title: "Check-in", systemImage: "face.smiling", state: checkInState, isLogged: checkInLogged)
-            tile(.sleep, title: "Sleep", systemImage: "moon", state: sleepState, isLogged: today.day?.sleepMinutes != nil)
-            tile(.water, title: "Water", systemImage: "drop", state: waterState, isLogged: today.waterMl > 0)
-            tile(.meals, title: "Meals", systemImage: "fork.knife", state: mealsState, isLogged: !today.meals.isEmpty)
+            tile(.checkIn, title: "Check-in", systemImage: "face.smiling", tint: .accent, state: checkInState, isLogged: checkInLogged)
+            tile(.sleep, title: "Sleep", systemImage: "moon", tint: .sage, state: sleepState, isLogged: today.day?.sleepMinutes != nil)
+            tile(.water, title: "Water", systemImage: "drop", tint: .water, state: waterState, isLogged: today.waterMl > 0)
+            tile(.meals, title: "Meals", systemImage: "fork.knife", tint: .sun, state: mealsState, isLogged: !today.meals.isEmpty)
         }
     }
 
-    private func tile(_ route: Route, title: LocalizedStringKey, systemImage: String, state: Text, isLogged: Bool) -> some View {
+    private func tile(
+        _ route: Route, title: LocalizedStringKey, systemImage: String, tint: Theme.Tint, state: Text, isLogged: Bool
+    ) -> some View {
         NavigationLink(value: route) {
-            ActionTile(title: title, systemImage: systemImage, state: today.isLoaded ? state : Text("Loading your day…"), isLogged: isLogged)
+            ActionTile(
+                title: title, systemImage: systemImage, tint: tint,
+                state: today.isLoaded ? state : Text("Loading your day…"), isLogged: isLogged
+            )
         }
         .buttonStyle(.plain)
     }
@@ -128,21 +168,21 @@ struct TodayView: View {
         case (true, true): Text("Morning and evening done")
         case (true, false): Text("Morning done")
         case (false, true): Text("Evening done")
-        case (false, false): Text("Not logged yet")
+        case (false, false): Text("Not yet")
         }
     }
 
     private var sleepState: Text {
-        guard let minutes = today.day?.sleepMinutes else { return Text("Not logged yet") }
+        guard let minutes = today.day?.sleepMinutes else { return Text("Not yet") }
         return Text(verbatim: TodayFormat.sleep(minutes: minutes))
     }
 
     private var waterState: Text {
-        today.waterMl > 0 ? Text(verbatim: TodayFormat.water(today.waterMl)) : Text("Not logged yet")
+        today.waterMl > 0 ? Text(verbatim: TodayFormat.water(today.waterMl)) : Text("Not yet")
     }
 
     private var mealsState: Text {
-        today.meals.isEmpty ? Text("Not logged yet") : Text("\(today.meals.count) logged")
+        today.meals.isEmpty ? Text("Not yet") : Text("\(today.meals.count) logged")
     }
 }
 
@@ -178,25 +218,52 @@ private struct WeekStripView: View {
     }
 }
 
+/// A ring that fills as today's four things are logged; a check mark once all are in.
+private struct DayRing: View {
+    let progress: DayProgress
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(Theme.hairline, lineWidth: Theme.Space.xSmall)
+            Circle()
+                .trim(from: 0, to: progress.fraction)
+                .stroke(Theme.accent, style: StrokeStyle(lineWidth: Theme.Space.xSmall, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            if progress.isComplete {
+                Image(systemName: "checkmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.textAccent)
+            } else {
+                Text(verbatim: "\(progress.done)/\(DayProgress.steps)")
+                    .font(Theme.Typeface.label)
+                    .foregroundStyle(Theme.textPrimary)
+                    .contentTransition(.numericText())
+            }
+        }
+        .frame(width: Theme.Size.ring, height: Theme.Size.ring)
+        .animation(.spring(duration: 0.6), value: progress)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(progress.done) of \(DayProgress.steps) logged today")
+    }
+}
+
 /// One thing that can be logged: a symbol, its name and where it stands today.
 private struct ActionTile: View {
     let title: LocalizedStringKey
     let systemImage: String
+    let tint: Theme.Tint
     let state: Text
     let isLogged: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.medium) {
             HStack(alignment: .top) {
-                Image(systemName: systemImage)
-                    .font(.title3)
-                    .foregroundStyle(isLogged ? Theme.onPrimary : Theme.textAccent)
-                    .padding(Theme.Space.medium - Theme.Space.xSmall)
-                    .background(isLogged ? Theme.primary : Theme.accentSoft, in: Circle())
+                SymbolBadge(systemImage: systemImage, tint: tint, isFilled: isLogged)
                 Spacer(minLength: 0)
-                Image(systemName: isLogged ? "checkmark" : "arrow.right")
+                Image(systemName: isLogged ? "checkmark" : "plus")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(isLogged ? Theme.success : Theme.textMuted)
+                    .foregroundStyle(isLogged ? tint.ink : Theme.textMuted)
             }
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Theme.Space.xSmall) {
@@ -204,12 +271,12 @@ private struct ActionTile: View {
                     .font(Theme.Typeface.heading)
                     .foregroundStyle(Theme.textPrimary)
                 state
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.textSecondary)
+                    .font(isLogged ? .subheadline.weight(.medium) : .subheadline)
+                    .foregroundStyle(isLogged ? tint.ink : Theme.textMuted)
                     .multilineTextAlignment(.leading)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: Theme.Size.artwork + Theme.Space.medium, alignment: .topLeading)
         .todayCard()
         .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.card))
         .accessibilityElement(children: .combine)

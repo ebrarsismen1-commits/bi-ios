@@ -40,36 +40,47 @@ extension View {
     }
 }
 
-/// One of a few choices, as a pill. The chosen one is filled.
-struct TodayChip: View {
-    let title: LocalizedStringResource
-    var systemImage: String?
-    let isSelected: Bool
-    let action: () -> Void
+/// How long the night was, in half hours. VoiceOver reads it as one adjustable value.
+struct SleepLengthInput: View {
+    @Binding var minutes: Int
+    /// The large version stands alone at the top of the sleep screen.
+    var isLarge = false
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: Theme.Space.small) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .accessibilityHidden(true)
-                }
-                Text(title)
+        HStack(spacing: Theme.Space.medium) {
+            RoundIconButton(systemImage: "minus", label: "Less sleep") {
+                minutes = SleepLength.moved(minutes, by: -1)
+            }
+            .disabled(minutes <= SleepLength.range.lowerBound)
+            VStack(spacing: Theme.Space.xSmall) {
+                Text("Sleep")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                Text(verbatim: TodayFormat.sleep(minutes: minutes))
+                    .font(isLarge ? Theme.Typeface.title : Theme.Typeface.heading)
+                    .foregroundStyle(Theme.textPrimary)
                     .multilineTextAlignment(.center)
+                    .contentTransition(.numericText())
+                    .animation(.default, value: minutes)
             }
-            .font(Theme.Typeface.label)
-            .foregroundStyle(isSelected ? Theme.onPrimary : Theme.textPrimary)
-            .padding(.horizontal, Theme.Space.medium)
-            .padding(.vertical, Theme.Space.small)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(isSelected ? Theme.primary : Theme.surface, in: Capsule())
-            .overlay {
-                if !isSelected { Capsule().strokeBorder(Theme.hairline) }
+            .frame(maxWidth: .infinity)
+            RoundIconButton(systemImage: "plus", label: "More sleep") {
+                minutes = SleepLength.moved(minutes, by: 1)
             }
-            .contentShape(Capsule())
+            .disabled(minutes >= SleepLength.range.upperBound)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .todayCard(padding: isLarge ? Theme.Space.large : Theme.Space.medium)
+        .sensoryFeedback(.selection, trigger: minutes)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Sleep")
+        .accessibilityValue(Text(verbatim: TodayFormat.sleep(minutes: minutes)))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: minutes = SleepLength.moved(minutes, by: 1)
+            case .decrement: minutes = SleepLength.moved(minutes, by: -1)
+            @unknown default: break
+            }
+        }
     }
 }
 
@@ -77,6 +88,7 @@ struct TodayChip: View {
 struct ScoreInput: View {
     let title: LocalizedStringKey
     let systemImage: String
+    var tint = Theme.Tint.accent
     @Binding var value: Int
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: Theme.Space.small), count: 5)
@@ -85,7 +97,9 @@ struct ScoreInput: View {
         VStack(alignment: .leading, spacing: Theme.Space.medium) {
             HStack(spacing: Theme.Space.small) {
                 Image(systemName: systemImage)
-                    .foregroundStyle(Theme.textAccent)
+                    .foregroundStyle(tint.ink)
+                    .frame(width: Theme.Space.xLarge, height: Theme.Space.xLarge)
+                    .background(tint.soft, in: Circle())
                 Text(title)
                     .font(Theme.Typeface.label)
                     .foregroundStyle(Theme.textPrimary)
@@ -104,9 +118,9 @@ struct ScoreInput: View {
                             .font(Theme.Typeface.label)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
-                            .foregroundStyle(score == value ? Theme.onPrimary : Theme.textPrimary)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(score == value ? Theme.primary : Theme.background, in: RoundedRectangle(cornerRadius: Theme.Radius.small))
+                            .foregroundStyle(score == value ? Theme.surface : Theme.textPrimary)
+                            .frame(maxWidth: .infinity, minHeight: Theme.Size.compactControl)
+                            .background(score == value ? tint.ink : Theme.background, in: RoundedRectangle(cornerRadius: Theme.Radius.small))
                             .overlay {
                                 if score != value {
                                     RoundedRectangle(cornerRadius: Theme.Radius.small).strokeBorder(Theme.hairline)

@@ -22,15 +22,15 @@ struct CheckInView: View {
                 if part == .morning {
                     VStack(alignment: .leading, spacing: Theme.Space.medium) {
                         Eyebrow(text: "Last night", color: Theme.textSecondary)
-                        sleepLength
-                        ScoreInput(title: "Sleep quality", systemImage: "moon.stars", value: $sleepQuality)
+                        SleepLengthInput(minutes: $sleepMinutes)
+                        ScoreInput(title: "Sleep quality", systemImage: "moon.stars", tint: .sage, value: $sleepQuality)
                     }
                 }
                 VStack(alignment: .leading, spacing: Theme.Space.medium) {
                     Eyebrow(text: part == .morning ? "This morning" : "This evening", color: Theme.textSecondary)
-                    ScoreInput(title: "Energy", systemImage: "bolt", value: $energy)
-                    ScoreInput(title: "Mood", systemImage: "face.smiling", value: $mood)
-                    ScoreInput(title: "Stress", systemImage: "wind", value: $stress)
+                    ScoreInput(title: "Energy", systemImage: "bolt", tint: .sun, value: $energy)
+                    ScoreInput(title: "Mood", systemImage: "face.smiling", tint: .accent, value: $mood)
+                    ScoreInput(title: "Stress", systemImage: "wind", tint: .water, value: $stress)
                 }
             }
             .padding(Theme.Space.large)
@@ -103,43 +103,6 @@ struct CheckInView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(part == choice ? .isSelected : [])
-    }
-
-    /// How long the night was, in half hours. VoiceOver reads it as one adjustable value.
-    private var sleepLength: some View {
-        HStack(spacing: Theme.Space.medium) {
-            RoundIconButton(systemImage: "minus", label: "Less sleep") {
-                sleepMinutes = SleepLength.moved(sleepMinutes, by: -1)
-            }
-            .disabled(sleepMinutes <= SleepLength.range.lowerBound)
-            VStack(spacing: Theme.Space.xSmall) {
-                Text("Sleep")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.textSecondary)
-                Text(verbatim: TodayFormat.sleep(minutes: sleepMinutes))
-                    .font(Theme.Typeface.heading)
-                    .foregroundStyle(Theme.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .contentTransition(.numericText())
-            }
-            .frame(maxWidth: .infinity)
-            RoundIconButton(systemImage: "plus", label: "More sleep") {
-                sleepMinutes = SleepLength.moved(sleepMinutes, by: 1)
-            }
-            .disabled(sleepMinutes >= SleepLength.range.upperBound)
-        }
-        .todayCard()
-        .sensoryFeedback(.selection, trigger: sleepMinutes)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Sleep")
-        .accessibilityValue(Text(verbatim: TodayFormat.sleep(minutes: sleepMinutes)))
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: sleepMinutes = SleepLength.moved(sleepMinutes, by: 1)
-            case .decrement: sleepMinutes = SleepLength.moved(sleepMinutes, by: -1)
-            @unknown default: break
-            }
-        }
     }
 
     /// Starts from what was already saved, so opening the form again edits it.
