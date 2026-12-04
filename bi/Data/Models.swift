@@ -1,7 +1,7 @@
 import Foundation
 
 // What the app reads from Firestore, as plain values. The shapes are owned by the
-// backend (ILND `packages/schemas`); a value that was not recorded stays nil, never 0.
+// backend (`backend/` in this repo); a value that was not recorded stays nil, never 0.
 
 /// One morning or evening check-in. Scores are 1 (lowest) to 10 (highest).
 nonisolated struct CheckIn: Equatable, Sendable {
@@ -151,6 +151,17 @@ nonisolated enum Vitality: String, Sendable {
     case active
     case calm
     case dormant
+
+    /// Lively for a day after the person last took part, calm for three days, resting after that.
+    /// nil while they have never taken part.
+    init?(lastActive: Date?, now: Date) {
+        guard let lastActive else { return nil }
+        switch now.timeIntervalSince(lastActive) {
+        case ..<(24 * 3600): self = .active
+        case ..<(72 * 3600): self = .calm
+        default: self = .dormant
+        }
+    }
 }
 
 /// The person's side of Ada: coins, liveliness and what they own.

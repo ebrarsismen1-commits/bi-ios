@@ -2,8 +2,8 @@ import FirebaseFirestore
 import FirebaseFunctions
 import Foundation
 
-/// `Backend` on top of Firestore and the callable functions. Paths and field names
-/// follow ILND `docs/security.md`; the security rules there check every write.
+/// `Backend` on top of Firestore and the callable functions. Paths and field names are
+/// the backend's (`backend/firestore.rules` checks every write; `backend/functions` does the rest).
 struct FirebaseBackend: Backend {
     static let consentTextVersion = "2026-09"
 
@@ -192,11 +192,11 @@ struct FirebaseBackend: Backend {
 
     func island(uid: String) async throws -> Island {
         async let wallet = user(uid).collection("wallet").document("current").getDocument()
-        async let vitality = user(uid).collection("island_vitality").document("current").getDocument()
         async let inventory = user(uid).collection("inventory").getDocuments()
+        let data = try await wallet.data()
         return try await Island(
-            coins: wallet.data()?["balance"] as? Int ?? 0,
-            vitality: (vitality.data()?["state"] as? String).flatMap(Vitality.init(rawValue:)),
+            coins: data?["balance"] as? Int ?? 0,
+            vitality: Vitality(lastActive: (data?["lastActiveAt"] as? Timestamp)?.dateValue(), now: .now),
             ownedItemIDs: inventory.documents.compactMap { $0.data()["itemId"] as? String }
         )
     }
@@ -219,7 +219,7 @@ struct FirebaseBackend: Backend {
 
     // MARK: Account
 
-    /// The server deletes the photos, the whole Firestore tree and then the Auth user.
+    /// The server deletes the whole Firestore tree and then the Auth user.
     func deleteAccount() async throws {
         _ = try await functions.httpsCallable("deleteAccount").call([String: Any]())
     }

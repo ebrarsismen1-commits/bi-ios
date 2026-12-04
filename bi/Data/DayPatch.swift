@@ -2,7 +2,7 @@ import Foundation
 
 /// A partial update of one day, as dotted field paths. Logging water never touches
 /// the check-ins, and saving a check-in never touches sleep or water.
-/// Mirrors `DayPatch` in ILND `packages/schemas/src/dayWrites.ts`.
+/// The limits here are the ones `backend/firestore.rules` enforces.
 nonisolated struct DayPatch: Equatable, Sendable {
     enum Value: Equatable, Sendable {
         case int(Int)

@@ -74,6 +74,16 @@ struct DayPatchTests {
 }
 
 struct ModelParsingTests {
+    @Test func theIslandIsLivelyForADayCalmForThreeAndThenRests() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let hoursAgo = { (hours: Double) in now.addingTimeInterval(-hours * 3600) }
+        #expect(Vitality(lastActive: nil, now: now) == nil)
+        #expect(Vitality(lastActive: hoursAgo(1), now: now) == .active)
+        #expect(Vitality(lastActive: hoursAgo(24), now: now) == .calm)
+        #expect(Vitality(lastActive: hoursAgo(71), now: now) == .calm)
+        #expect(Vitality(lastActive: hoursAgo(72), now: now) == .dormant)
+    }
+
     @Test func aDayReadsOnlyWhatWasRecorded() {
         let day = Day(data: [
             "date": "2026-11-30",

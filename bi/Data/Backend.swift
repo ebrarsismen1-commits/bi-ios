@@ -7,7 +7,7 @@ nonisolated enum BackendError: Error, Equatable {
     case failed
 }
 
-/// Everything the app asks of the bi’ backend (Firestore and Cloud Functions in the ILND repo).
+/// Everything the app asks of the bi’ backend (Firestore and Cloud Functions, in `backend/`).
 /// The app only writes what it owns: the profile, consent and days. Meals go through
 /// `saveMealEntry`; everything derived is read-only.
 protocol Backend {

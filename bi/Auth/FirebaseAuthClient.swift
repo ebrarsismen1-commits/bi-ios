@@ -6,17 +6,17 @@ import Foundation
 
 /// Which Firebase project this build talks to.
 ///
-/// Debug builds always use the local emulators with the `demo-ilnd` project.
+/// Debug builds always use the local emulators with the `demo-bi` project.
 /// A `demo-` project cannot reach the cloud, so a debug build can never touch real users.
-/// Start the emulators from the ILND repo (Firestore needs Java 21 on PATH):
+/// Start the emulators in `backend/functions` (Node 22 and Java 21 on PATH):
 ///
-///     firebase emulators:start --only auth,firestore,functions,storage --project demo-ilnd --config firebase/firebase.json
+///     npm run build && firebase emulators:start --config ../firebase.json --project demo-bi
 ///
 /// Release builds read `bi/GoogleService-Info.plist`. That file is git-ignored: download it
 /// from the Firebase console (iOS app `app.bi.wellness`) and drop it in the `bi/` folder.
 /// Without it a release build shows "bi’ is not set up yet" instead of the sign-in screen.
 enum FirebaseSetup {
-    static let emulatorProjectID = "demo-ilnd"
+    static let emulatorProjectID = "demo-bi"
     static let emulatorHost = "localhost"
     static let authEmulatorPort = 9099
     static let firestoreEmulatorPort = 8080
@@ -30,7 +30,7 @@ enum FirebaseSetup {
         #if DEBUG
         // Placeholder values in the shape Firebase checks for; the emulators accept any key.
         let options = FirebaseOptions(googleAppID: "1:000000000000:ios:0000000000000000", gcmSenderID: "000000000000")
-        options.apiKey = "Ademo-ilnd-local-emulator-only-key00000"
+        options.apiKey = "Ademo-bi-local-emulator-only-key0000000"
         options.projectID = emulatorProjectID
         FirebaseApp.configure(options: options)
         Auth.auth().useEmulator(withHost: emulatorHost, port: authEmulatorPort)
