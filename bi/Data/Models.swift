@@ -129,6 +129,8 @@ nonisolated struct UserState: Codable, Equatable, Sendable {
     var reminderHour: Int? = 9
     /// Daily calorie goal the person set themselves; nil shows the total alone.
     var calorieTarget: Int?
+    /// What the person said they want from calorie tracking, if they said.
+    var weightGoal: WeightGoal?
     /// The day the current cycle started, as a `DayKey`.
     var cycleStart: String?
     var onboarded = false

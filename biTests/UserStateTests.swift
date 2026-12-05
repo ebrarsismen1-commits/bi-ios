@@ -82,6 +82,31 @@ struct UserStateTests {
         #expect(AppModel.isAcceptableCalorieTarget(6000) == false)
     }
 
+    @Test func calorieEstimateFollowsTheGoal() {
+        func kcal(_ goal: WeightGoal) -> Int? {
+            CalorieEstimate.target(age: 25, heightCm: 165, weightKg: 60, activity: .orta, goal: goal)?.kcal
+        }
+        #expect(kcal(.koru) == 1850)
+        #expect(kcal(.ver) == 1450)
+        #expect(kcal(.al) == 2150)
+    }
+
+    @Test func calorieEstimateDoesNotCutForLowWeight() {
+        let result = CalorieEstimate.target(age: 25, heightCm: 170, weightKg: 50, activity: .az, goal: .ver)
+        #expect(result?.kcal == 1550)
+        #expect(result?.note != nil)
+    }
+
+    @Test func calorieEstimateNeverGoesBelowTheFloor() {
+        let result = CalorieEstimate.target(age: 70, heightCm: 135, weightKg: 36, activity: .az, goal: .koru)
+        #expect(result?.kcal == 1200)
+    }
+
+    @Test func calorieEstimateIsForAdultsInRange() {
+        #expect(CalorieEstimate.target(age: 16, heightCm: 165, weightKg: 60, activity: .orta, goal: .koru) == nil)
+        #expect(CalorieEstimate.target(age: 25, heightCm: 300, weightKg: 60, activity: .orta, goal: .koru) == nil)
+    }
+
     @Test func stateSurvivesEncoding() throws {
         var state = UserState()
         state.nickname = "papatya"

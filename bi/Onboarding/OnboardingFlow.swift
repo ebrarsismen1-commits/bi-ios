@@ -10,6 +10,11 @@ struct OnboardingFlow: View {
     @State private var habitIDs: Set<String> = []
     @State private var pace: Pace = .dengeli
     @State private var calorieTracking = false
+    @State private var weightGoal: WeightGoal = .koru
+    @State private var activity: ActivityLevel = .orta
+    @State private var ageText = ""
+    @State private var heightText = ""
+    @State private var weightText = ""
     @State private var nickname = ""
     @State private var avatar = 0
     @State private var reminderHour: Int? = 9
@@ -146,6 +151,7 @@ struct OnboardingFlow: View {
                 }
                 .tint(Theme.teal)
                 .card(padding: 14, radius: 18)
+                if calorieTracking { calorieSetup }
             }
         case 5:
             VStack(alignment: .leading, spacing: 20) {
@@ -194,9 +200,68 @@ struct OnboardingFlow: View {
                     summaryLine("Tempon", "\(pace.title) · günde \(pace.dailyTarget)")
                     Divider()
                     summaryLine("Hatırlatma", reminderHour.map { String(format: "Her gün %02d.00", $0) } ?? "Yok")
+                    if calorieTracking, let result = calorieResult {
+                        Divider()
+                        summaryLine("Kalori hedefi", "\(result.kcal) kcal")
+                    }
                 }
                 .card(padding: 4)
             }
+        }
+    }
+
+    /// The estimate from the three numbers, or nil until they are all filled in and in range.
+    private var calorieResult: CalorieEstimate.Result? {
+        guard let age = Int(ageText), let height = Int(heightText), let weight = Int(weightText) else { return nil }
+        return CalorieEstimate.target(age: age, heightCm: height, weightKg: weight, activity: activity, goal: weightGoal)
+    }
+
+    private var calorieSetup: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Hedefin ne?").font(.system(size: 15, weight: .semibold))
+            HStack(spacing: 8) {
+                ForEach(WeightGoal.allCases) { option in
+                    Pill(title: option.title, isSelected: weightGoal == option) { weightGoal = option }
+                }
+            }
+            HStack(spacing: 8) {
+                numberField("Yaş", text: $ageText)
+                numberField("Boy (cm)", text: $heightText)
+                numberField("Kilo (kg)", text: $weightText)
+            }
+            Text("Günlük hareketin").font(.system(size: 15, weight: .semibold))
+            HStack(spacing: 8) {
+                ForEach(ActivityLevel.allCases) { option in
+                    Pill(title: option.title, isSelected: activity == option) { activity = option }
+                }
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                if let result = calorieResult {
+                    Text("Önerilen hedef: \(result.kcal) kcal").font(.system(size: 15, weight: .semibold))
+                    if let note = result.note {
+                        Text(note).font(.system(size: 13)).foregroundStyle(Theme.ink)
+                    }
+                } else {
+                    Text("Üç alanı da doldurursan hedefini hesaplarız. Boş bırakıp sonra da belirleyebilirsin.")
+                        .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                }
+                Text("Tahmini bir değerdir, tıbbi tavsiye değildir. Yaş, boy ve kilon kaydedilmez.")
+                    .font(.system(size: 13)).foregroundStyle(Theme.muted)
+            }
+            .card(padding: 14, radius: 18)
+        }
+    }
+
+    private func numberField(_ label: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.muted)
+            TextField("", text: text)
+                .keyboardType(.numberPad)
+                .padding(.horizontal, 12)
+                .frame(height: 50)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.line, lineWidth: 1.5))
+                .accessibilityLabel(label)
         }
     }
 
@@ -222,6 +287,10 @@ struct OnboardingFlow: View {
         model.state.habits = Catalog.habits.filter { habitIDs.contains($0.id) }
         model.state.pace = pace
         model.state.calorieTracking = calorieTracking
+        if calorieTracking, let result = calorieResult {
+            model.state.calorieTarget = result.kcal
+            model.state.weightGoal = weightGoal
+        }
         model.state.reminderHour = reminderHour
         model.state.onboarded = true
         model.commit()
