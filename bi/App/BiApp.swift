@@ -2,20 +2,36 @@ import SwiftUI
 
 @main
 struct BiApp: App {
-    /// Nil only when a release build has no Firebase configuration (see `FirebaseSetup`).
-    @State private var session: SessionModel?
-    private let backend: Backend?
-
-    init() {
-        Theme.registerFonts()
-        let firebase = FirebaseSetup.make()
-        backend = firebase?.backend
-        _session = State(initialValue: firebase.map { SessionModel(client: $0.auth) })
-    }
+    @State private var model = AppModel(remote: StoreFactory.makeRemote())
 
     var body: some Scene {
         WindowGroup {
-            RootView(session: session, backend: backend)
+            RootView()
+                .environment(model)
+                .preferredColorScheme(.light)
+                .task { await model.load() }
         }
+    }
+}
+
+/// Loading, then onboarding until it is finished, then the tabs.
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Group {
+            if !model.isLoaded {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.ground)
+            } else if !model.state.onboarded {
+                OnboardingFlow()
+            } else {
+                TabView {
+                    AdaView().tabItem { Label("Adam", systemImage: "leaf.fill") }
+                    TodayView().tabItem { Label("Bugün", systemImage: "sun.max.fill") }
+                    ProfileView().tabItem { Label("Ben", systemImage: "person.fill") }
+                }
+            }
+        }
+        .tint(Theme.teal)
     }
 }

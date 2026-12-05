@@ -1,238 +1,129 @@
 import SwiftUI
 
-/// The island: how it feels, the coins, what stands on it, and the shop.
+/// The home tab: the island on top (locked without bi'+), today's habits below.
 struct AdaView: View {
-    @Environment(AdaModel.self) private var ada
-    @Environment(\.locale) private var locale
-
-    private let columns = [
-        GridItem(.flexible(), spacing: Theme.Space.medium, alignment: .top),
-        GridItem(.flexible(), spacing: Theme.Space.medium, alignment: .top),
-    ]
+    @Environment(AppModel.self) private var model
+    @State private var showsPaywall = false
+    @State private var showsAddHabit = false
+    @State private var newHabit = ""
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Theme.Space.large) {
-                    heading
-                    switch ada.phase {
-                    case .loading:
-                        ProgressView()
-                            .frame(maxWidth: .infinity, minHeight: Theme.Size.hero)
-                    case .failed:
-                        MessageBox(text: "We can’t show this right now.")
-                        TextButton(title: "Try again") {
-                            Task { await ada.load() }
-                        }
-                    case .ready:
-                        island
-                        owned
-                        shop
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text(model.premium ? "\(model.state.nickname) Adası" : "Adam").font(Theme.display(30))
+                    Spacer()
+                    Text(model.premium ? "bi'+" : "Ücretsiz")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(model.premium ? Color.white : Theme.ink)
+                        .padding(.horizontal, 12).frame(height: 32)
+                        .background(model.premium ? Theme.fuchsia : Theme.hairline, in: Capsule())
                 }
-                .padding(Theme.Space.large)
+                island
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Bugün \(model.doneToday) / \(model.state.habits.count)")
+                        .font(.system(size: 16, weight: .semibold))
+                    Spacer()
+                    Text(hint).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                }
+                VStack(spacing: 8) {
+                    ForEach(Array(model.state.habits.enumerated()), id: \.element.id) { index, habit in
+                        habitRow(habit, reward: index < Catalog.rewards.count ? Catalog.rewards[index] : nil)
+                    }
+                    Button { showsAddHabit = true } label: {
+                        Text("+ Alışkanlık ekle")
+                            .font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.teal)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .overlay(RoundedRectangle(cornerRadius: 16)
+                                .stroke(Theme.teal, style: StrokeStyle(lineWidth: 1.5, dash: [5])))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-            .background(Theme.background)
-            .statusBarBackdrop()
-            .toolbar(.hidden, for: .navigationBar)
-            .task { await ada.load() }
-            .sensoryFeedback(.success, trigger: ada.island.ownedItemIDs.count)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+        }
+        .foregroundStyle(Theme.ink)
+        .background(Theme.ground.ignoresSafeArea())
+        .sheet(isPresented: $showsPaywall) {
+            PaywallView(onClose: { showsPaywall = false }, onSubscribe: {
+                model.setPremium(true)
+                showsPaywall = false
+            })
+        }
+        .alert("Yeni alışkanlık", isPresented: $showsAddHabit) {
+            TextField("örn. 10 sayfa oku", text: $newHabit)
+            Button("Ekle") {
+                model.addHabit(title: newHabit)
+                newHabit = ""
+            }
+            Button("Vazgeç", role: .cancel) { newHabit = "" }
         }
     }
 
-    private var heading: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.small) {
-            Eyebrow(text: "Ada")
-            Text(ada.island.vitality?.title ?? "Your island is waiting")
-                .font(Theme.Typeface.title)
-                .foregroundStyle(Theme.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text("Coins come from your check-ins, water and meals.")
-                .font(.body)
-                .foregroundStyle(Theme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+    private var hint: String {
+        let left = model.state.habits.count - model.doneToday
+        if model.state.habits.isEmpty { return "Bir alışkanlık ekle" }
+        if left == 0 { return "Adan bugün tamam" }
+        return model.premium ? "\(left) tane daha, adan büyüsün" : "Alışkanlıklar ücretsiz"
     }
 
     private var island: some View {
-        IslandView(placements: IslandLayout.placements(owned: ada.owned))
-            .overlay(alignment: .topTrailing) {
-                CoinLabel(amount: ada.island.coins)
-                    .font(Theme.Typeface.label)
-                    .padding(.horizontal, Theme.Space.medium)
-                    .padding(.vertical, Theme.Space.small)
-                    .background(Theme.surface, in: Capsule())
-                    .padding(Theme.Space.medium)
-                    .contentTransition(.numericText())
-                    .animation(.default, value: ada.island.coins)
-            }
-    }
-
-    @ViewBuilder
-    private var owned: some View {
-        Eyebrow(text: "On your island", color: Theme.textSecondary)
-        if ada.owned.isEmpty {
-            Text("Nothing here yet.")
-                .font(.body)
-                .foregroundStyle(Theme.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .todayCard()
-        } else {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: Theme.Space.medium) {
-                    ForEach(ada.owned, id: \.item.id) { entry in
-                        OwnedPiece(name: entry.item.name(for: locale), itemID: entry.item.id, count: entry.count)
-                    }
+        ZStack(alignment: .topLeading) {
+            IslandView(items: model.premium ? model.doneToday : 2)
+            if model.premium {
+                HStack(spacing: 6) {
+                    chip("\(model.streak) gün seri")
+                    chip("\(model.state.drops) damla")
                 }
-            }
-            .scrollClipDisabled()
-        }
-    }
-
-    @ViewBuilder
-    private var shop: some View {
-        Eyebrow(text: "Shop", color: Theme.textSecondary)
-        if ada.buyFailed {
-            MessageBox(text: "That didn’t go through. Please try again.")
-        }
-        if ada.shop.isEmpty {
-            Text("The shop is empty for now.")
-                .font(.body)
-                .foregroundStyle(Theme.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .todayCard()
-        } else {
-            LazyVGrid(columns: columns, spacing: Theme.Space.medium) {
-                ForEach(ada.shop) { item in
-                    ShopCard(
-                        item: item,
-                        name: item.name(for: locale),
-                        isOwned: item.isUnique && ada.island.count(of: item) > 0,
-                        missingCoins: max(item.price - ada.island.coins, 0),
-                        isBusy: ada.isBuying
-                    ) {
-                        Task { await ada.buy(item) }
+                .padding(14)
+            } else {
+                VStack(spacing: 10) {
+                    Image(systemName: "lock.fill").font(.system(size: 26)).foregroundStyle(Theme.pink)
+                    Text("Wellness adan bi'+ ile açılır").font(Theme.display(22)).multilineTextAlignment(.center)
+                    Text("Bugüne kadar \(model.state.drops) damla biriktirdin.")
+                        .font(.system(size: 13)).foregroundStyle(Theme.onTeal)
+                    Button { showsPaywall = true } label: {
+                        Text("bi'+ ile adamı aç")
+                            .font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
+                            .padding(.horizontal, 24).frame(height: 46)
+                            .background(Theme.pink, in: Capsule())
                     }
+                    .buttonStyle(.plain)
                 }
+                .foregroundStyle(Color.white)
+                .padding(20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Theme.ink.opacity(0.78), in: RoundedRectangle(cornerRadius: 24))
             }
         }
+        .frame(height: 236)
     }
-}
 
-/// A number of coins with the coin in front of it.
-private struct CoinLabel: View {
-    let amount: Int
-
-    var body: some View {
-        HStack(spacing: Theme.Space.xSmall) {
-            Image(systemName: "circle.fill")
-                .imageScale(.small)
-                .foregroundStyle(Theme.sun)
-                .accessibilityHidden(true)
-            Text(amount, format: .number)
-                .foregroundStyle(Theme.textPrimary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(amount) coins")
+    private func chip(_ text: String) -> some View {
+        Text(text).font(.system(size: 13, weight: .semibold))
+            .padding(.horizontal, 12).frame(height: 30)
+            .background(Color.white, in: Capsule())
     }
-}
 
-/// One kind of piece the person owns, with how many.
-private struct OwnedPiece: View {
-    let name: String
-    let itemID: String
-    let count: Int
-
-    var body: some View {
-        VStack(spacing: Theme.Space.small) {
-            AdaArt(itemID: itemID)
-                .padding(Theme.Space.small)
-                .frame(width: Theme.Size.thumbnail, height: Theme.Size.thumbnail)
-                .background(Theme.illustration, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
-                .overlay(alignment: .topTrailing) {
-                    if count > 1 {
-                        Text(verbatim: "×\(count)")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.onPrimary)
-                            .padding(.horizontal, Theme.Space.small)
-                            .padding(.vertical, Theme.Space.xSmall / 2)
-                            .background(Theme.primary, in: Capsule())
-                            .offset(x: Theme.Space.small, y: -Theme.Space.small)
-                    }
-                }
-            Text(verbatim: name)
-                .font(.caption)
-                .foregroundStyle(Theme.textSecondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .frame(width: Theme.Size.thumbnail)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(name) ×\(count)"))
-    }
-}
-
-/// A piece in the shop: its drawing, name and price, and the way to buy it.
-private struct ShopCard: View {
-    let item: AdaItem
-    let name: String
-    let isOwned: Bool
-    let missingCoins: Int
-    let isBusy: Bool
-    let buy: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.small) {
-            AdaArt(itemID: item.id)
-                .padding(Theme.Space.small)
-                .frame(maxWidth: .infinity)
-                .frame(height: Theme.Size.artwork)
-                .background(Theme.illustration, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
-            Text(verbatim: name)
-                .font(Theme.Typeface.label)
-                .foregroundStyle(Theme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            HStack(spacing: Theme.Space.small) {
-                CoinLabel(amount: item.price)
-                    .font(.subheadline)
+    private func habitRow(_ habit: Habit, reward: String?) -> some View {
+        let done = model.isDone(habit)
+        return Button { model.toggle(habit) } label: {
+            HStack(spacing: 12) {
+                Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22)).foregroundStyle(done ? Theme.teal : Theme.line)
+                Text(habit.title).font(.system(size: 15, weight: done ? .semibold : .medium))
                 Spacer(minLength: 0)
-                action
+                if model.premium, let reward {
+                    Text(reward).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                }
             }
-            .frame(minHeight: Theme.Size.compactControl)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(done ? Theme.tealSoft : Color.white, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(done ? Theme.teal : Theme.line, lineWidth: 1.5))
         }
-        .todayCard(padding: Theme.Space.small + Theme.Space.xSmall)
-    }
-
-    /// Buy it, already have it, or not enough coins yet.
-    @ViewBuilder
-    private var action: some View {
-        if isOwned {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.title3)
-                .foregroundStyle(Theme.success)
-                .accessibilityLabel("On your island")
-        } else if missingCoins > 0 {
-            Image(systemName: "lock")
-                .font(.subheadline)
-                .foregroundStyle(Theme.textMuted)
-                .accessibilityLabel("\(missingCoins) more coins")
-        } else {
-            Button("Buy", action: buy)
-                .buttonStyle(.pill(.primary, compact: true))
-                .fixedSize()
-                .disabled(isBusy)
-        }
-    }
-}
-
-extension Vitality {
-    var title: LocalizedStringResource {
-        switch self {
-        case .active: "Island feeling lively"
-        case .calm: "Island feeling calm"
-        case .dormant: "Island resting"
-        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(done ? .isSelected : [])
     }
 }

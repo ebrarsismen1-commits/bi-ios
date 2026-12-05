@@ -1,0 +1,266 @@
+import SwiftUI
+
+/// Welcome, six setup steps, then the bi'+ offer. Nothing is saved until the last step.
+struct OnboardingFlow: View {
+    @Environment(AppModel.self) private var model
+
+    @State private var step = 0
+    @State private var goals: Set<String> = []
+    @State private var areas: Set<Area> = []
+    @State private var habitIDs: Set<String> = []
+    @State private var pace: Pace = .dengeli
+    @State private var calorieTracking = false
+    @State private var nickname = ""
+    @State private var avatar = 0
+    @State private var reminderHour: Int? = 9
+
+    private let total = 6
+
+    var body: some View {
+        Group {
+            switch step {
+            case 0: WelcomeView { step = 1 }
+            case 7: PaywallView(onClose: finish, onSubscribe: { model.setPremium(true); finish() })
+            default: setupStep
+            }
+        }
+        .animation(.default, value: step)
+    }
+
+    private var setupStep: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 8) {
+                Button { step -= 1 } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Geri")
+                ProgressSegments(step: step, total: total)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(heading).font(Theme.display(32))
+                Text(explanation).font(.system(size: 15)).foregroundStyle(Theme.muted)
+            }
+            ScrollView {
+                stepContent.padding(.bottom, 8)
+            }
+            .scrollIndicators(.hidden)
+            VStack(spacing: 10) {
+                PrimaryButton(title: step == total ? "Başlayalım" : "Devam", isEnabled: canContinue) { step += 1 }
+                Text(footnote).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
+        .padding(.bottom, 16)
+        .foregroundStyle(Theme.ink)
+        .background(Theme.ground.ignoresSafeArea())
+    }
+
+    private var heading: String {
+        switch step {
+        case 1: "Seni buraya ne getirdi?"
+        case 2: "Sana ne iyi gelir?"
+        case 3: "İlk alışkanlıklarını seç"
+        case 4: "Hangi tempoda gidelim?"
+        case 5: "Sana ne diyelim?"
+        default: "Planın hazır, \(nickname)"
+        }
+    }
+
+    private var explanation: String {
+        switch step {
+        case 1: "Birden fazla seçebilirsin. Planını buna göre kuruyoruz."
+        case 2: "Alışkanlıklarını buna göre kuruyoruz. Sonra değiştirebilirsin."
+        case 3: "Azla başla. İstediğin zaman ekleyip çıkarabilirsin."
+        case 4: "Tempo, günde kaç bi' şey hedeflediğini belirler."
+        case 5: "Gerçek adın ya da fotoğrafın gerekmiyor."
+        default: "İlk bi' şeyini bugün yap; gerisi kendiliğinden gelir."
+        }
+    }
+
+    private var footnote: String {
+        switch step {
+        case 1: "Yaklaşık 2 dakika sürer."
+        case 2: "Takip ücretsiz. Wellness adan bi'+ ile açılır."
+        case 3: "\(habitIDs.count) tane seçtin."
+        case 4: "Seri dondurma hakkın her tempoda var."
+        case 5: "Takma adını sonra değiştirebilirsin."
+        default: "Alışkanlık takibi ücretsiz. Wellness adan bi'+ ile açılır."
+        }
+    }
+
+    private var canContinue: Bool {
+        switch step {
+        case 1: !goals.isEmpty
+        case 2: !areas.isEmpty
+        case 3: !habitIDs.isEmpty
+        case 5: !nickname.trimmingCharacters(in: .whitespaces).isEmpty
+        default: true
+        }
+    }
+
+    /// Habits of the chosen areas first; all of them when no area matches.
+    private var suggestedHabits: [Habit] {
+        let matching = Catalog.habits.filter { areas.contains($0.area) }
+        return matching.isEmpty ? Catalog.habits : matching
+    }
+
+    @ViewBuilder private var stepContent: some View {
+        switch step {
+        case 1:
+            VStack(spacing: 10) {
+                ForEach(Catalog.goals, id: \.self) { goal in
+                    OptionRow(title: goal, isSelected: goals.contains(goal)) { toggle(goal, in: &goals) }
+                }
+            }
+        case 2:
+            VStack(spacing: 10) {
+                ForEach(Area.allCases) { area in
+                    OptionRow(title: area.title, subtitle: area.subtitle, isSelected: areas.contains(area)) {
+                        toggle(area, in: &areas)
+                    }
+                }
+            }
+        case 3:
+            VStack(spacing: 8) {
+                ForEach(suggestedHabits) { habit in
+                    OptionRow(title: habit.title, subtitle: habit.area.title, isSelected: habitIDs.contains(habit.id)) {
+                        toggle(habit.id, in: &habitIDs)
+                    }
+                }
+            }
+        case 4:
+            VStack(spacing: 10) {
+                ForEach(Pace.allCases) { option in
+                    OptionRow(title: option.title, subtitle: option.subtitle, isSelected: pace == option) { pace = option }
+                }
+                Toggle(isOn: $calorieTracking) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Kalori takibi de olsun mu?").font(.system(size: 15, weight: .semibold))
+                        Text("İsteğe bağlı. Kapalıyken hiçbir yerde kalori görmezsin.")
+                            .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    }
+                }
+                .tint(Theme.teal)
+                .card(padding: 14, radius: 18)
+            }
+        case 5:
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Takma ad").font(.system(size: 15, weight: .semibold))
+                    TextField("örn. papatya", text: $nickname)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .padding(.horizontal, 16)
+                        .frame(height: 54)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 16))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line, lineWidth: 1.5))
+                        .onChange(of: nickname) { _, value in nickname = String(value.prefix(24)) }
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Avatar rengin").font(.system(size: 15, weight: .semibold))
+                    HStack(spacing: 10) {
+                        ForEach(Theme.avatars.indices, id: \.self) { index in
+                            Button { avatar = index } label: {
+                                Circle().fill(Theme.avatars[index]).frame(width: 52, height: 52)
+                                    .overlay(Circle().stroke(avatar == index ? Theme.ink : Color.white, lineWidth: 3))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Avatar rengi \(index + 1)")
+                            .accessibilityAddTraits(avatar == index ? .isSelected : [])
+                        }
+                    }
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Günde bi' kez hatırlatalım mı?").font(.system(size: 15, weight: .semibold))
+                    HStack(spacing: 8) {
+                        Pill(title: "09.00", isSelected: reminderHour == 9) { reminderHour = 9 }
+                        Pill(title: "13.00", isSelected: reminderHour == 13) { reminderHour = 13 }
+                        Pill(title: "Gerek yok", isSelected: reminderHour == nil) { reminderHour = nil }
+                    }
+                }
+            }
+        default:
+            VStack(spacing: 14) {
+                IslandView(items: 2, height: 150)
+                VStack(spacing: 0) {
+                    summaryLine("Alanların", areas.map(\.title).sorted().joined(separator: ", "))
+                    Divider()
+                    summaryLine("İlk alışkanlıkların", "\(habitIDs.count) tane")
+                    Divider()
+                    summaryLine("Tempon", "\(pace.title) · günde \(pace.dailyTarget)")
+                    Divider()
+                    summaryLine("Hatırlatma", reminderHour.map { String(format: "Her gün %02d.00", $0) } ?? "Yok")
+                }
+                .card(padding: 4)
+            }
+        }
+    }
+
+    private func summaryLine(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(label).font(.system(size: 14)).foregroundStyle(Theme.muted)
+            Spacer()
+            Text(value).font(.system(size: 15, weight: .semibold)).multilineTextAlignment(.trailing)
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 48)
+    }
+
+    private func toggle<Value: Hashable>(_ value: Value, in set: inout Set<Value>) {
+        if set.contains(value) { set.remove(value) } else { set.insert(value) }
+    }
+
+    private func finish() {
+        model.state.nickname = nickname.trimmingCharacters(in: .whitespaces)
+        model.state.avatar = avatar
+        model.state.goals = Catalog.goals.filter { goals.contains($0) }
+        model.state.areas = Area.allCases.filter { areas.contains($0) }
+        model.state.habits = Catalog.habits.filter { habitIDs.contains($0.id) }
+        model.state.pace = pace
+        model.state.calorieTracking = calorieTracking
+        model.state.reminderHour = reminderHour
+        model.state.onboarded = true
+        model.commit()
+    }
+}
+
+/// The first screen: the promise and one button.
+struct WelcomeView: View {
+    let onStart: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Text("bi'").font(Theme.display(96)).foregroundStyle(Theme.pink)
+            IslandView(items: 3, height: 150, showsSky: false)
+            Text("Kendi adanı büyüt.\nHep bi' arada.").font(Theme.display(34))
+            VStack(alignment: .leading, spacing: 14) {
+                bullet("leaf.fill", "bi'+ ile her bi' şey wellness adana yeni bir köşe ekler.")
+                bullet("face.smiling", "Ruh halin, alışkanlıkların ve nefes seansların tek yerde.")
+                bullet("person.3.fill", "Arkadaşlarının adalarını gez, ortak takımadanı kur.")
+            }
+            Spacer(minLength: 0)
+            VStack(spacing: 8) {
+                PrimaryButton(title: "Başla", kind: .pink, action: onStart)
+                Text("Takma adla katıl. Yüzünü göstermek zorunda değilsin.")
+                    .font(.system(size: 13)).foregroundStyle(Theme.onTeal)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.horizontal, 28)
+        .padding(.top, 32)
+        .padding(.bottom, 20)
+        .foregroundStyle(Color.white)
+        .background(Theme.teal.ignoresSafeArea())
+    }
+
+    private func bullet(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol).font(.system(size: 20)).foregroundStyle(Theme.pink).frame(width: 28)
+            Text(text).font(.system(size: 15))
+        }
+    }
+}

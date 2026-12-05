@@ -1,252 +1,182 @@
 import Foundation
 
-// What the app reads from Firestore, as plain values. The shapes are owned by the
-// backend (`backend/` in this repo); a value that was not recorded stays nil, never 0.
+/// The four wellness areas a person can pick in onboarding.
+nonisolated enum Area: String, Codable, CaseIterable, Identifiable, Sendable {
+    case hareket, beslenme, zihin, bakim
 
-/// One morning or evening check-in. Scores are 1 (lowest) to 10 (highest).
-nonisolated struct CheckIn: Equatable, Sendable {
-    var energy: Int?
-    var mood: Int?
-    var stress: Int?
-    var isCompleted = false
+    var id: String { rawValue }
 
-    init(energy: Int? = nil, mood: Int? = nil, stress: Int? = nil, isCompleted: Bool = false) {
-        self.energy = energy
-        self.mood = mood
-        self.stress = stress
-        self.isCompleted = isCompleted
+    var title: String {
+        switch self {
+        case .hareket: "Hareket"
+        case .beslenme: "Beslenme"
+        case .zihin: "Uyku ve zihin"
+        case .bakim: "Bakım"
+        }
     }
 
-    init?(data: Any?) {
-        guard let data = data as? [String: Any] else { return nil }
-        energy = data["energy"] as? Int
-        mood = data["mood"] as? Int
-        stress = data["stress"] as? Int
-        isCompleted = data["completedAt"] != nil
-    }
-}
-
-/// `users/{uid}/days/{date}`.
-nonisolated struct Day: Equatable, Sendable {
-    var date: String
-    var sleepMinutes: Int?
-    var sleepQuality: Int?
-    var morning: CheckIn?
-    var evening: CheckIn?
-    var waterMl: Int?
-
-    init(
-        date: String, sleepMinutes: Int? = nil, sleepQuality: Int? = nil,
-        morning: CheckIn? = nil, evening: CheckIn? = nil, waterMl: Int? = nil
-    ) {
-        self.date = date
-        self.sleepMinutes = sleepMinutes
-        self.sleepQuality = sleepQuality
-        self.morning = morning
-        self.evening = evening
-        self.waterMl = waterMl
+    var subtitle: String {
+        switch self {
+        case .hareket: "adım, antrenman"
+        case .beslenme: "su, öğün, kalori"
+        case .zihin: "nefes, ekran molası"
+        case .bakim: "cilt, kendine vakit"
+        }
     }
 
-    init?(data: [String: Any]) {
-        guard let date = data["date"] as? String else { return nil }
-        self.date = date
-        let sleep = data["sleep"] as? [String: Any]
-        sleepMinutes = sleep?["durationMinutes"] as? Int
-        sleepQuality = sleep?["quality"] as? Int
-        morning = CheckIn(data: data["morning"])
-        evening = CheckIn(data: data["evening"])
-        waterMl = (data["hydration"] as? [String: Any])?["amountMl"] as? Int
-    }
-
-    func checkIn(_ part: DayPart) -> CheckIn? {
-        part == .morning ? morning : evening
-    }
-
-    /// The evening check-in once it is done, otherwise the morning one.
-    var latestCheckIn: CheckIn? {
-        [evening, morning].compactMap { $0 }.first { $0.isCompleted }
-    }
-}
-
-nonisolated enum MealType: String, CaseIterable, Sendable {
-    case breakfast
-    case lunch
-    case dinner
-    case snack
-
-    /// A default for the time of day; the person can change it.
-    static func suggested(hour: Int) -> MealType {
-        switch hour {
-        case 5..<11: .breakfast
-        case 11..<15: .lunch
-        case 17..<22: .dinner
-        default: .snack
+    var symbol: String {
+        switch self {
+        case .hareket: "figure.walk"
+        case .beslenme: "leaf.fill"
+        case .zihin: "moon.fill"
+        case .bakim: "sparkles"
         }
     }
 }
 
-/// `users/{uid}/days/{date}/meals/{id}`.
-nonisolated struct Meal: Equatable, Identifiable, Sendable {
-    let id: String
-    var type: MealType
-    var description: String
-    var loggedAt: Date?
-}
+/// How many "bi' şey" a person aims for each day.
+nonisolated enum Pace: String, Codable, CaseIterable, Identifiable, Sendable {
+    case nazik, dengeli, kararli
 
-/// One server-made suggestion. The server stores only the key; the words live in the app.
-nonisolated enum Suggestion: String, CaseIterable, Sendable {
-    case rest = "sleep_recovery.protect_rest_time"
-    case gentleRoutine = "energy_routine.keep_routine_gentle"
-    case shortPause = "stress.schedule_short_pause"
-    case lightMovement = "movement.add_light_movement"
-    case water = "hydration.keep_water_within_reach"
-    case checkIn = "check_in.complete_daily_check_in"
-}
+    var id: String { rawValue }
 
-/// Something that can stand on the island, from the shared catalog `adan_items`.
-nonisolated struct AdaItem: Equatable, Identifiable, Sendable {
-    let id: String
-    var nameEnglish: String
-    var nameTurkish: String
-    var price: Int
-    var variantID: String
-    /// Only one can be owned.
-    var isUnique: Bool
-    /// Starter pieces are in the catalog but not in the shop.
-    var isForSale = true
-
-    init(id: String, nameEnglish: String, nameTurkish: String, price: Int, variantID: String, isUnique: Bool, isForSale: Bool = true) {
-        self.id = id
-        self.nameEnglish = nameEnglish
-        self.nameTurkish = nameTurkish
-        self.price = price
-        self.variantID = variantID
-        self.isUnique = isUnique
-        self.isForSale = isForSale
+    var title: String {
+        switch self {
+        case .nazik: "Nazik"
+        case .dengeli: "Dengeli"
+        case .kararli: "Kararlı"
+        }
     }
 
-    init?(data: [String: Any]) {
-        let text = data["localization"] as? [String: [String: Any]]
-        let variants = data["variants"] as? [[String: Any]] ?? []
-        guard let id = data["itemId"] as? String,
-              let price = data["priceCoins"] as? Int,
-              let english = text?["en"]?["name"] as? String,
-              let turkish = text?["tr"]?["name"] as? String,
-              let variant = variants.first(where: { $0["enabled"] as? Bool == true })?["variantId"] as? String
-        else { return nil }
-        self.init(
-            id: id, nameEnglish: english, nameTurkish: turkish, price: price, variantID: variant,
-            isUnique: data["ownershipMode"] as? String == "unique",
-            isForSale: data["active"] as? Bool == true
-        )
+    var dailyTarget: Int {
+        switch self {
+        case .nazik: 1
+        case .dengeli: 3
+        case .kararli: 5
+        }
     }
 
-    func name(for locale: Locale) -> String {
-        locale.language.languageCode?.identifier == "tr" ? nameTurkish : nameEnglish
-    }
-}
-
-/// How lively the island is; it follows how recently the person checked in.
-nonisolated enum Vitality: String, Sendable {
-    case active
-    case calm
-    case dormant
-
-    /// Lively for a day after the person last took part, calm for three days, resting after that.
-    /// nil while they have never taken part.
-    init?(lastActive: Date?, now: Date) {
-        guard let lastActive else { return nil }
-        switch now.timeIntervalSince(lastActive) {
-        case ..<(24 * 3600): self = .active
-        case ..<(72 * 3600): self = .calm
-        default: self = .dormant
+    var subtitle: String {
+        switch self {
+        case .nazik: "Günde 1 bi' şey. Yeni başlayanlar için."
+        case .dengeli: "Günde 3 bi' şey. Çoğu kişi bunu seçiyor."
+        case .kararli: "Günde 5 bi' şey. Rutinin varsa."
         }
     }
 }
 
-/// The person's side of Ada: coins, liveliness and what they own.
-nonisolated struct Island: Equatable, Sendable {
-    var coins = 0
-    var vitality: Vitality?
-    /// Item ids, one per owned piece.
-    var ownedItemIDs: [String] = []
+nonisolated enum Mood: String, Codable, CaseIterable, Identifiable, Sendable {
+    case harika, iyi, eh, yorgun, kotu
 
-    func count(of item: AdaItem) -> Int {
-        ownedItemIDs.count { $0 == item.id }
-    }
+    var id: String { rawValue }
 
-    func canBuy(_ item: AdaItem) -> Bool {
-        coins >= item.price && !(item.isUnique && count(of: item) > 0)
-    }
-}
-
-/// What the person wants bi’ to pay attention to. The raw values are the backend's and never change.
-nonisolated enum Interest: String, CaseIterable, Sendable {
-    case nutrition
-    case mentalWellbeing = "mental_wellbeing"
-    case sleep
-    case movement
-    case routine
-    case generalWellbeing = "general_wellbeing"
-}
-
-/// The one goal the person picked as most important.
-nonisolated enum PrimaryGoal: String, CaseIterable, Sendable {
-    case moreEnergy = "more_energy"
-    case healthierHabits = "healthier_habits"
-    case betterNutrition = "better_nutrition"
-    case betterSleep = "better_sleep"
-    case manageStress = "manage_stress"
-    case balancedLife = "balanced_life"
-}
-
-/// The part of `users/{uid}` this app shows.
-nonisolated struct Profile: Equatable, Sendable {
-    var displayName: String?
-    var interests: [Interest] = []
-    var primaryGoal: PrimaryGoal?
-    /// The first questions were answered. It never goes back to false.
-    var onboardingCompleted = false
-
-    init(displayName: String? = nil, interests: [Interest] = [], primaryGoal: PrimaryGoal? = nil, onboardingCompleted: Bool = false) {
-        self.displayName = displayName
-        self.interests = interests
-        self.primaryGoal = primaryGoal
-        self.onboardingCompleted = onboardingCompleted
-    }
-
-    init(data: [String: Any]) {
-        let preferences = data["preferences"] as? [String: Any]
-        displayName = data["displayName"] as? String
-        interests = (preferences?["interests"] as? [String] ?? []).compactMap(Interest.init(rawValue:))
-        primaryGoal = (preferences?["primaryGoal"] as? String).flatMap(PrimaryGoal.init(rawValue:))
-        onboardingCompleted = (data["onboarding"] as? [String: Any])?["completed"] as? Bool == true
+    var title: String {
+        switch self {
+        case .harika: "Harika"
+        case .iyi: "İyi"
+        case .eh: "Eh"
+        case .yorgun: "Yorgun"
+        case .kotu: "Kötü"
+        }
     }
 }
 
-/// The answers to the first questions, while they are being given.
-nonisolated struct OnboardingAnswers: Equatable, Sendable {
-    static let maxNameLength = 50
-
-    var name = ""
-    var interests: Set<Interest> = []
-    var goal: PrimaryGoal?
-
-    var trimmedName: String {
-        String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxNameLength))
-    }
-
-    /// In the backend's order, so the saved list is the same however they were tapped.
-    var orderedInterests: [Interest] { Interest.allCases.filter(interests.contains) }
-
-    /// The backend completes onboarding only with a name, at least one interest and a goal.
-    var isComplete: Bool { !trimmedName.isEmpty && !interests.isEmpty && goal != nil }
+nonisolated struct Habit: Codable, Identifiable, Hashable, Sendable {
+    var id: String
+    var title: String
+    var area: Area
 }
 
-/// `users/{uid}/consent/current`: explicit consent, asked per purpose.
-nonisolated struct Consent: Equatable, Sendable {
-    /// Processing health data at all. Nothing is logged without it.
-    var healthData: Bool
-    /// Sending records to the AI provider abroad. This app has no AI feature, so it only keeps the stored answer.
-    var aiTransfer: Bool
+/// What a person did on one day. Keyed by `DayKey` in `UserState.days`.
+nonisolated struct DayLog: Codable, Equatable, Sendable {
+    var done: [String] = []
+    var mood: Mood?
+    var note: String = ""
+}
+
+/// Everything the app stores for one person.
+nonisolated struct UserState: Codable, Equatable, Sendable {
+    var nickname = ""
+    var avatar = 0
+    var goals: [String] = []
+    var areas: [Area] = []
+    var habits: [Habit] = []
+    var pace: Pace = .dengeli
+    var calorieTracking = false
+    var cycleTracking = false
+    /// Hour of the daily reminder, nil when the person wants none.
+    var reminderHour: Int? = 9
+    var onboarded = false
+    var days: [String: DayLog] = [:]
+
+    func log(on day: String) -> DayLog { days[day] ?? DayLog() }
+
+    /// Total "bi' şey" done so far; the island counter.
+    var drops: Int { days.values.reduce(0) { $0 + $1.done.count } }
+
+    /// Days in a row with at least one habit done. A day without anything yet does not break
+    /// the streak while it is still today.
+    func streak(today: String) -> Int {
+        var day = today
+        if log(on: day).done.isEmpty { day = DayKey.previous(day) }
+        var count = 0
+        while !log(on: day).done.isEmpty {
+            count += 1
+            day = DayKey.previous(day)
+        }
+        return count
+    }
+
+    /// The seven days ending today, oldest first.
+    func lastWeek(today: String) -> [DayLog] {
+        var keys = [today]
+        for _ in 0..<6 { keys.append(DayKey.previous(keys[keys.count - 1])) }
+        return keys.reversed().map { log(on: $0) }
+    }
+}
+
+/// Days as "yyyy-MM-dd" in the Gregorian calendar, so keys sort and compare as text.
+nonisolated enum DayKey {
+    private static func calendar() -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
+    }
+
+    static func key(for date: Date) -> String {
+        let parts = calendar().dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    static var today: String { key(for: Date()) }
+
+    static func previous(_ key: String) -> String {
+        let numbers = key.split(separator: "-").compactMap { Int($0) }
+        guard numbers.count == 3 else { return key }
+        let calendar = calendar()
+        let parts = DateComponents(year: numbers[0], month: numbers[1], day: numbers[2])
+        guard let date = calendar.date(from: parts),
+              let before = calendar.date(byAdding: .day, value: -1, to: date) else { return key }
+        return self.key(for: before)
+    }
+}
+
+/// Fixed lists shown in onboarding.
+nonisolated enum Catalog {
+    static let goals = [
+        "Daha enerjik hissetmek", "Düzenli uyumak", "Stresimi azaltmak",
+        "Daha çok hareket etmek", "Kendime vakit ayırmak", "Beslenmemi toparlamak",
+    ]
+
+    static let habits = [
+        Habit(id: "su", title: "8 bardak su", area: .beslenme),
+        Habit(id: "yuru", title: "20 dakika yürü", area: .hareket),
+        Habit(id: "esne", title: "5 dakika esne", area: .hareket),
+        Habit(id: "uyku", title: "23.30’da yat", area: .zihin),
+        Habit(id: "nefes", title: "3 dakika nefes", area: .zihin),
+        Habit(id: "cilt", title: "Akşam cilt bakımı", area: .bakim),
+    ]
+
+    /// What the island gains for the 1st, 2nd, 3rd and 4th habit done on a day.
+    static let rewards = ["kaynak", "çiçekler", "spa", "hamak"]
 }
