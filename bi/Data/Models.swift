@@ -92,6 +92,27 @@ nonisolated struct DayLog: Codable, Equatable, Sendable {
     var done: [String] = []
     var mood: Mood?
     var note: String = ""
+    var meals: [Meal] = []
+    var workouts: [Workout] = []
+    /// Glasses of water.
+    var water = 0
+
+    var kcalEaten: Int { meals.reduce(0) { $0 + ($1.kcal ?? 0) } }
+    var kcalBurned: Int { workouts.reduce(0) { $0 + $1.kcal } }
+    var activeMinutes: Int { workouts.reduce(0) { $0 + $1.minutes } }
+}
+
+extension DayLog {
+    /// Fields added after the first version may be missing in stored data.
+    nonisolated init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        done = try values.decodeIfPresent([String].self, forKey: .done) ?? []
+        mood = try values.decodeIfPresent(Mood.self, forKey: .mood)
+        note = try values.decodeIfPresent(String.self, forKey: .note) ?? ""
+        meals = try values.decodeIfPresent([Meal].self, forKey: .meals) ?? []
+        workouts = try values.decodeIfPresent([Workout].self, forKey: .workouts) ?? []
+        water = try values.decodeIfPresent(Int.self, forKey: .water) ?? 0
+    }
 }
 
 /// Everything the app stores for one person.
@@ -106,6 +127,10 @@ nonisolated struct UserState: Codable, Equatable, Sendable {
     var cycleTracking = false
     /// Hour of the daily reminder, nil when the person wants none.
     var reminderHour: Int? = 9
+    /// Daily calorie goal the person set themselves; nil shows the total alone.
+    var calorieTarget: Int?
+    /// The day the current cycle started, as a `DayKey`.
+    var cycleStart: String?
     var onboarded = false
     var days: [String: DayLog] = [:]
 

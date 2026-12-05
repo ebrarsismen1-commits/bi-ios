@@ -46,6 +46,43 @@ struct UserStateTests {
         #expect(week.last?.done == ["su"])
     }
 
+    @Test func anOlderDayLogStillDecodes() throws {
+        let stored = Data(#"{"done":["su"],"note":"eski kayıt"}"#.utf8)
+        let log = try JSONDecoder().decode(DayLog.self, from: stored)
+        #expect(log.done == ["su"])
+        #expect(log.meals.isEmpty)
+        #expect(log.water == 0)
+    }
+
+    @Test func dayTotalsAddMealsAndWorkouts() {
+        var log = DayLog()
+        log.meals = [Meal(kind: .ogle, title: "Pilav", kcal: 240), Meal(kind: .ara, title: "Elma", kcal: nil)]
+        log.workouts = [Workout(kind: .pilates, minutes: 20, tempo: .orta, kcal: 100)]
+        #expect(log.kcalEaten == 240)
+        #expect(log.kcalBurned == 100)
+        #expect(log.activeMinutes == 20)
+    }
+
+    @Test func workoutEstimateScalesWithTempo() {
+        #expect(WorkoutKind.pilates.estimate(minutes: 20, tempo: .orta) == 100)
+        #expect(WorkoutKind.pilates.estimate(minutes: 20, tempo: .yogun) == 130)
+        #expect(WorkoutKind.yuruyus.estimate(minutes: 10, tempo: .hafif) == 32)
+    }
+
+    @Test func daysBetweenKeys() {
+        #expect(DayKey.days(from: "2026-12-06", to: "2026-12-06") == 0)
+        #expect(DayKey.days(from: "2026-11-23", to: "2026-12-06") == 13)
+        #expect(DayKey.days(from: "bozuk", to: "2026-12-06") == nil)
+    }
+
+    @Test func calorieTargetRefusesUnsafeValues() {
+        let model = AppModel(remote: nil)
+        #expect(model.setCalorieTarget(900) == false)
+        #expect(model.state.calorieTarget == nil)
+        #expect(model.setCalorieTarget(1900))
+        #expect(model.state.calorieTarget == 1900)
+    }
+
     @Test func stateSurvivesEncoding() throws {
         var state = UserState()
         state.nickname = "papatya"

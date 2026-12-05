@@ -6,17 +6,22 @@ This branch is a rebuild from the new design. It replaces the earlier app and ba
 
 ## What works
 
-- Onboarding in six steps: goals, areas, first habits, pace, nickname, summary
+- Onboarding in six steps, then the bi'+ offer
 - Adam: today's habits, streak, and the island (locked without bi'+)
-- Bugün: mood and a journal line
-- Ben: the last seven days, settings, deleting all data
+- Bugün: mood, journal, a cycle day counter, guided breathing and stretching sessions
+- Beslenme: meals, water, optional calories with a self-set goal (1200 kcal or more)
+- Hareket: workouts with a rough calorie estimate and the last seven days
+- Takımada: the shared island and visiting neighbors, on sample data
+- Ben: the last seven days, sharing, settings, renaming, deleting all data
 - State is kept on the device and, when Firebase is configured, in Firestore under an anonymous account
 
-## Not built yet
+## Screens that are UI only for now
 
-- Real purchases: the bi'+ button only opens the island on the device (`AppModel.setPremium`)
-- Nutrition, fitness, guided sessions, the shared archipelago and visiting islands
-- Reminders, cycle tracking, Turkish/English localization, island artwork and the display font
+- bi'+ purchase: the button opens the island on the device (`AppModel.setPremium`); StoreKit is not wired
+- Takımada: neighbors come from `SampleCircle`; invites, nudges, drops and applause change nothing on a server
+- Reminders: the hour is saved, no notification is scheduled
+- Steps: shown as "–" until HealthKit is connected
+- Not started: Turkish/English localization, island artwork, the display font
 
 ## Run it
 
@@ -35,7 +40,8 @@ bi/App/         entry point and tabs
 bi/Data/        models, the store protocol, local and Firebase stores, the app model
 bi/Onboarding/  welcome and the six steps
 bi/Ada/         home tab and the island
-bi/Today/       mood and journal
+bi/Today/       mood, journal, nutrition, fitness, guided sessions
+bi/Circle/      the shared archipelago and visiting an island
 bi/Profile/     week summary and settings
 bi/Paywall/     the bi'+ offer
 bi/Shared/      theme and shared controls

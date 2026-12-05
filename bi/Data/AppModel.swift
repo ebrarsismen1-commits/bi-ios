@@ -85,6 +85,64 @@ final class AppModel {
         commit()
     }
 
+    // MARK: Meals, water, workouts
+
+    func addMeals(_ meals: [Meal]) {
+        var log = today
+        log.meals.append(contentsOf: meals)
+        today = log
+    }
+
+    func removeMeal(_ meal: Meal) {
+        var log = today
+        log.meals.removeAll { $0.id == meal.id }
+        today = log
+    }
+
+    func setWater(_ glasses: Int) {
+        var log = today
+        log.water = min(max(glasses, 0), 20)
+        today = log
+    }
+
+    func addWorkout(_ workout: Workout) {
+        var log = today
+        log.workouts.append(workout)
+        today = log
+    }
+
+    func removeWorkout(_ workout: Workout) {
+        var log = today
+        log.workouts.removeAll { $0.id == workout.id }
+        today = log
+    }
+
+    /// Accepts a goal between 1200 and 5000 kcal; anything else clears nothing and is ignored.
+    @discardableResult
+    func setCalorieTarget(_ value: Int?) -> Bool {
+        if let value, !(1200...5000).contains(value) { return false }
+        state.calorieTarget = value
+        commit()
+        return true
+    }
+
+    func startCycleToday() {
+        state.cycleStart = todayKey
+        commit()
+    }
+
+    func rename(_ nickname: String) {
+        let trimmed = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        state.nickname = String(trimmed.prefix(24))
+        commit()
+    }
+
+    func setReminder(hour: Int?) {
+        state.reminderHour = hour
+        commit()
+    }
+
     var doneToday: Int { state.habits.filter { isDone($0) }.count }
     var streak: Int { state.streak(today: todayKey) }
 }

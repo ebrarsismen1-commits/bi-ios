@@ -28,6 +28,7 @@ struct RootView: View {
                 TabView {
                     AdaView().tabItem { Label("Adam", systemImage: "leaf.fill") }
                     TodayView().tabItem { Label("Bugün", systemImage: "sun.max.fill") }
+                    CircleView().tabItem { Label("Takımada", systemImage: "person.3.fill") }
                     ProfileView().tabItem { Label("Ben", systemImage: "person.fill") }
                 }
             }

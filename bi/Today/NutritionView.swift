@@ -1,0 +1,239 @@
+import SwiftUI
+
+/// Meals, water and, when the person turned it on, calories for today.
+struct NutritionView: View {
+    @Environment(AppModel.self) private var model
+    @State private var showsAdd = false
+    @State private var showsTarget = false
+    @State private var targetText = ""
+    @State private var targetRefused = false
+
+    private var tracksCalories: Bool { model.state.calorieTracking }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                if tracksCalories { summary }
+                meals
+                water
+                PrimaryButton(title: "Öğün ekle", kind: .fuchsia) { showsAdd = true }
+                if tracksCalories {
+                    Text("Kalori değerleri yaklaşık tahminlerdir.")
+                        .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+        }
+        .foregroundStyle(Theme.ink)
+        .background(Theme.ground.ignoresSafeArea())
+        .navigationTitle("Beslenme")
+        .sheet(isPresented: $showsAdd) { AddMealView() }
+        .alert("Günlük kalori hedefi", isPresented: $showsTarget) {
+            TextField("örn. 1900", text: $targetText).keyboardType(.numberPad)
+            Button("Kaydet") { targetRefused = !model.setCalorieTarget(Int(targetText)) }
+            Button("Hedefi kaldır", role: .destructive) { model.setCalorieTarget(nil) }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("1200 ile 5000 kcal arasında bir hedef yazabilirsin.")
+        }
+        .alert("Bu hedef kaydedilmedi", isPresented: $targetRefused) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Hedef 1200 ile 5000 kcal arasında olmalı.")
+        }
+    }
+
+    private var summary: some View {
+        let eaten = model.today.kcalEaten
+        let target = model.state.calorieTarget
+        let fraction = target.map { min(Double(eaten) / Double($0), 1) } ?? 0
+        return HStack(spacing: 16) {
+            ZStack {
+                Circle().stroke(Theme.pinkSoft, lineWidth: 12)
+                Circle().trim(from: 0, to: fraction)
+                    .stroke(Theme.fuchsia, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                VStack(spacing: 2) {
+                    Text("\(eaten)").font(Theme.display(22))
+                    Text(target.map { "/ \($0) kcal" } ?? "kcal").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                }
+            }
+            .frame(width: 104, height: 104)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(target.map { "\(eaten) / \($0) kilokalori" } ?? "\(eaten) kilokalori")
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Yakılan \(model.today.kcalBurned) kcal").font(.system(size: 15, weight: .semibold))
+                Button(target == nil ? "Hedef belirle" : "Hedefi değiştir") {
+                    targetText = target.map { "\($0)" } ?? ""
+                    showsTarget = true
+                }
+                .font(.system(size: 14, weight: .semibold))
+                .frame(minHeight: 44)
+            }
+        }
+        .card(padding: 18)
+    }
+
+    private var meals: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(MealKind.allCases) { kind in
+                let items = model.today.meals.filter { $0.kind == kind }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text(kind.title).font(.system(size: 15, weight: .semibold))
+                        Spacer()
+                        if tracksCalories, !items.isEmpty {
+                            Text("\(items.reduce(0) { $0 + ($1.kcal ?? 0) }) kcal")
+                                .font(.system(size: 15, weight: .semibold))
+                        }
+                    }
+                    if items.isEmpty {
+                        Text("Henüz eklenmedi").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    }
+                    ForEach(items) { meal in
+                        HStack {
+                            Text(meal.title).font(.system(size: 14))
+                            Spacer()
+                            Button { model.removeMeal(meal) } label: {
+                                Image(systemName: "xmark.circle.fill").font(.system(size: 20))
+                                    .foregroundStyle(Theme.line).frame(width: 44, height: 36)
+                            }
+                            .accessibilityLabel("\(meal.title) sil")
+                        }
+                    }
+                }
+                .padding(.vertical, 12)
+                if kind != MealKind.allCases.last { Divider() }
+            }
+        }
+        .padding(.horizontal, 12)
+        .card(padding: 4)
+    }
+
+    private var water: some View {
+        HStack {
+            Text("Su").font(.system(size: 15, weight: .semibold))
+            Spacer()
+            Button { model.setWater(model.today.water - 1) } label: {
+                Image(systemName: "minus.circle.fill").font(.system(size: 26)).frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Bir bardak azalt")
+            Text("\(model.today.water) / 8 bardak").font(.system(size: 14)).frame(minWidth: 96)
+            Button { model.setWater(model.today.water + 1) } label: {
+                Image(systemName: "plus.circle.fill").font(.system(size: 26)).frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Bir bardak ekle")
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 6)
+        .frame(minHeight: 56)
+        .background(Theme.tealSoft, in: RoundedRectangle(cornerRadius: 18))
+    }
+}
+
+/// The sheet for logging a meal: pick from common foods or type one in.
+struct AddMealView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var kind: MealKind = .kahvalti
+    @State private var query = ""
+    @State private var selected: Set<Food> = []
+    @State private var customName = ""
+    @State private var customKcal = ""
+
+    private var tracksCalories: Bool { model.state.calorieTracking }
+
+    private var foods: [Food] {
+        let text = query.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return Catalog.foods }
+        return Catalog.foods.filter { $0.name.localizedCaseInsensitiveContains(text) }
+    }
+
+    private var canSave: Bool {
+        !selected.isEmpty || !customName.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 8) {
+                        ForEach(MealKind.allCases) { option in
+                            Pill(title: option == .ara ? "Ara" : option.title, isSelected: kind == option) { kind = option }
+                        }
+                    }
+                    field("Yemek ara, örn. mercimek çorbası", text: $query)
+                    VStack(spacing: 0) {
+                        ForEach(foods) { food in
+                            Button { toggle(food) } label: {
+                                HStack(spacing: 12) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(food.name).font(.system(size: 15, weight: .semibold))
+                                        Text(tracksCalories ? "\(food.portion) · \(food.kcal) kcal" : food.portion)
+                                            .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                                    }
+                                    Spacer()
+                                    Image(systemName: selected.contains(food) ? "checkmark.circle.fill" : "plus.circle")
+                                        .font(.system(size: 24)).foregroundStyle(Theme.teal)
+                                }
+                                .frame(minHeight: 56)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(selected.contains(food) ? .isSelected : [])
+                            if food != foods.last { Divider() }
+                        }
+                        if foods.isEmpty {
+                            Text("Sonuç yok. Aşağıdan kendin yazabilirsin.")
+                                .font(.system(size: 13)).foregroundStyle(Theme.muted).frame(minHeight: 56)
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .card(padding: 4)
+                    Text("Listede yoksa").font(.system(size: 15, weight: .semibold))
+                    field("Ne yedin?", text: $customName)
+                    if tracksCalories {
+                        field("Kalori (isteğe bağlı)", text: $customKcal).keyboardType(.numberPad)
+                    }
+                    PrimaryButton(title: "\(kind.title) olarak ekle", isEnabled: canSave, action: save)
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
+            }
+            .foregroundStyle(Theme.ink)
+            .background(Theme.ground.ignoresSafeArea())
+            .navigationTitle("Öğün ekle")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Kapat") { dismiss() } }
+            }
+        }
+    }
+
+    private func field(_ prompt: String, text: Binding<String>) -> some View {
+        TextField(prompt, text: text)
+            .padding(.horizontal, 16)
+            .frame(height: 54)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line, lineWidth: 1.5))
+    }
+
+    private func toggle(_ food: Food) {
+        if selected.contains(food) { selected.remove(food) } else { selected.insert(food) }
+    }
+
+    private func save() {
+        var meals = Catalog.foods.filter { selected.contains($0) }.map {
+            Meal(kind: kind, title: $0.name, kcal: tracksCalories ? $0.kcal : nil)
+        }
+        let name = customName.trimmingCharacters(in: .whitespaces)
+        if !name.isEmpty {
+            let kcal = tracksCalories ? Int(customKcal).flatMap { (0...5000).contains($0) ? $0 : nil } : nil
+            meals.append(Meal(kind: kind, title: String(name.prefix(60)), kcal: kcal))
+        }
+        model.addMeals(meals)
+        dismiss()
+    }
+}

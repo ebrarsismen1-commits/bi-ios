@@ -5,6 +5,8 @@ struct ProfileView: View {
     @Environment(AppModel.self) private var model
     @State private var showsPaywall = false
     @State private var confirmsDelete = false
+    @State private var showsRename = false
+    @State private var newNickname = ""
 
     var body: some View {
         @Bindable var model = model
@@ -17,7 +19,18 @@ struct ProfileView: View {
                             .font(Theme.display(26)).foregroundStyle(Color.white))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(model.state.nickname).font(Theme.display(26))
+                        Button {
+                            newNickname = model.state.nickname
+                            showsRename = true
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text(model.state.nickname).font(Theme.display(26))
+                                Image(systemName: "pencil").font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(Theme.muted)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Takma adını değiştir")
                         Text("\(model.streak) gün seri · \(model.state.drops) damla")
                             .font(.system(size: 13)).foregroundStyle(Theme.muted)
                     }
@@ -40,8 +53,16 @@ struct ProfileView: View {
                     HStack {
                         Text("Hatırlatma")
                         Spacer()
-                        Text(model.state.reminderHour.map { String(format: "%02d.00", $0) } ?? "Kapalı")
-                            .foregroundStyle(Theme.teal)
+                        // The hour is saved; sending the notification is not built yet.
+                        Menu {
+                            ForEach([8, 9, 13, 18, 21], id: \.self) { hour in
+                                Button(String(format: "%02d.00", hour)) { model.setReminder(hour: hour) }
+                            }
+                            Button("Kapalı") { model.setReminder(hour: nil) }
+                        } label: {
+                            Text(model.state.reminderHour.map { String(format: "%02d.00", $0) } ?? "Kapalı")
+                                .foregroundStyle(Theme.teal).frame(minWidth: 64, minHeight: 44, alignment: .trailing)
+                        }
                     }
                     .frame(minHeight: 54)
                     if model.premium {
@@ -71,6 +92,11 @@ struct ProfileView: View {
                 showsPaywall = false
             })
         }
+        .alert("Takma adın", isPresented: $showsRename) {
+            TextField("Takma ad", text: $newNickname)
+            Button("Kaydet") { model.rename(newNickname) }
+            Button("Vazgeç", role: .cancel) {}
+        }
         .confirmationDialog("Bütün verilerin silinsin mi?", isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button("Sil", role: .destructive) { Task { await model.deleteEverything() } }
             Button("Vazgeç", role: .cancel) {}
@@ -93,6 +119,11 @@ struct ProfileView: View {
                 stat("\(active) / 7", "aktif gün")
                 stat("\(total)", "bi' şey")
                 stat(moods.isEmpty ? "–" : (common?.title ?? "–"), "en sık ruh hali")
+            }
+            ShareLink(item: "bi' ile bu hafta \(active) gün aktiftim ve \(total) bi' şey yaptım.") {
+                Text("Haftamı paylaş").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.teal)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .overlay(Capsule().stroke(Theme.teal, lineWidth: 1.5))
             }
         }
         .card()
