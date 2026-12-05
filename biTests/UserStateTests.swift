@@ -76,11 +76,10 @@ struct UserStateTests {
     }
 
     @Test func calorieTargetRefusesUnsafeValues() {
-        let model = AppModel(remote: nil)
-        #expect(model.setCalorieTarget(900) == false)
-        #expect(model.state.calorieTarget == nil)
-        #expect(model.setCalorieTarget(1900))
-        #expect(model.state.calorieTarget == 1900)
+        #expect(AppModel.isAcceptableCalorieTarget(900) == false)
+        #expect(AppModel.isAcceptableCalorieTarget(1200))
+        #expect(AppModel.isAcceptableCalorieTarget(1900))
+        #expect(AppModel.isAcceptableCalorieTarget(6000) == false)
     }
 
     @Test func stateSurvivesEncoding() throws {

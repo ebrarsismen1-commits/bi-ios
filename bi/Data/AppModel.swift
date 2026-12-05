@@ -118,9 +118,11 @@ final class AppModel {
     }
 
     /// Accepts a goal between 1200 and 5000 kcal; anything else clears nothing and is ignored.
+    static func isAcceptableCalorieTarget(_ value: Int) -> Bool { (1200...5000).contains(value) }
+
     @discardableResult
     func setCalorieTarget(_ value: Int?) -> Bool {
-        if let value, !(1200...5000).contains(value) { return false }
+        if let value, !Self.isAcceptableCalorieTarget(value) { return false }
         state.calorieTarget = value
         commit()
         return true
