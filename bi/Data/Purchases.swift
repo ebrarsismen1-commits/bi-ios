@@ -24,6 +24,8 @@ final class Purchases {
     private(set) var products: [Plan: Product] = [:]
     private(set) var isPremium = false
     private(set) var isWorking = false
+    /// True while the App Store is asked for the plans and their prices.
+    private(set) var isLoadingProducts = false
     private var updates: Task<Void, Never>?
 
     /// Loads the products and the current entitlement, and follows renewals, refunds and
@@ -42,6 +44,8 @@ final class Purchases {
     }
 
     func loadProducts() async {
+        isLoadingProducts = true
+        defer { isLoadingProducts = false }
         guard let found = try? await Product.products(for: Plan.allCases.map(\.rawValue)) else { return }
         var byPlan: [Plan: Product] = [:]
         for product in found {
@@ -98,6 +102,12 @@ final class Purchases {
         defer { isWorking = false }
         try? await AppStore.sync()
         await refresh()
+    }
+
+    /// "₺899,99 / yıl" once the App Store has answered; what is happening until then.
+    static func priceText(_ displayPrice: String?, period: String, isLoading: Bool) -> String {
+        if let displayPrice { return "\(displayPrice) / \(period)" }
+        return isLoading ? "Fiyat yükleniyor" : "Fiyat şu an alınamadı"
     }
 
     /// bi'+ is open when a bi'+ subscription is verified, not refunded and not run out.

@@ -25,6 +25,12 @@ struct PurchasesTests {
     }
 
     /// Runs a real StoreKit purchase against the local configuration file.
+    @Test func thePriceSaysWhatIsHappening() {
+        #expect(Purchases.priceText("₺899,99", period: "yıl", isLoading: false) == "₺899,99 / yıl")
+        #expect(Purchases.priceText(nil, period: "yıl", isLoading: true) == "Fiyat yükleniyor")
+        #expect(Purchases.priceText(nil, period: "ay", isLoading: false) == "Fiyat şu an alınamadı")
+    }
+
     @Test(.disabled("SKTestSession returns no products from Plus.storekit in xcodebuild; check in Xcode first"))
     func buyingTheYearlyPlanOpensBiPlus() async throws {
         let session = try SKTestSession(configurationFileNamed: "Plus")

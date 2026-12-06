@@ -40,8 +40,15 @@ struct PaywallView: View {
                 Text(message).font(Theme.text(.footnote, .semibold)).foregroundStyle(Theme.pink)
                     .frame(maxWidth: .infinity)
             }
-            PrimaryButton(title: purchases.isWorking ? "Bekleniyor…" : "bi'+ ile adamı aç", kind: .pink,
-                          isEnabled: purchases.products[selectedPlan] != nil && !purchases.isWorking, action: buy)
+            if purchases.products.isEmpty && !purchases.isLoadingProducts {
+                // The App Store did not answer, e.g. offline: offer to ask again instead of a dead button.
+                PrimaryButton(title: "Fiyatları tekrar yükle", kind: .pink) {
+                    Task { await purchases.loadProducts() }
+                }
+            } else {
+                PrimaryButton(title: purchases.isWorking ? "Bekleniyor…" : "bi'+ ile adamı aç", kind: .pink,
+                              isEnabled: purchases.products[selectedPlan] != nil && !purchases.isWorking, action: buy)
+            }
             VStack(spacing: 2) {
                 Text("İstediğin zaman iptal et. Alışkanlık takibi her zaman ücretsiz.")
                     .font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal).multilineTextAlignment(.center)
@@ -62,9 +69,8 @@ struct PaywallView: View {
         .task { if purchases.products.isEmpty { await purchases.loadProducts() } }
     }
 
-    /// "₺899,99 / yıl" once the App Store has answered; until then the plan has no price.
     private func price(_ plan: Purchases.Plan, per period: String) -> String {
-        purchases.products[plan].map { "\($0.displayPrice) / \(period)" } ?? "Fiyat yükleniyor"
+        Purchases.priceText(purchases.products[plan]?.displayPrice, period: period, isLoading: purchases.isLoadingProducts)
     }
 
     private func buy() {
