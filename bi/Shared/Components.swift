@@ -102,6 +102,20 @@ struct ProgressSegments: View {
 }
 
 extension View {
+    /// A "Bitti" button above the keyboard. Number pads have no return key, so without it the
+    /// keyboard cannot be closed.
+    func keyboardDoneButton() -> some View {
+        toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Bitti") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
+                .fontWeight(.semibold)
+            }
+        }
+    }
+
     /// The white rounded panel most content sits in.
     func card(padding: CGFloat = 16, radius: CGFloat = 24) -> some View {
         self.padding(padding)

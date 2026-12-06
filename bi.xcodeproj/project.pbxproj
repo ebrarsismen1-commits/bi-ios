@@ -153,7 +153,7 @@
 				};
 			};
 			buildConfigurationList = B10000000000000000000011 /* Build configuration list for PBXProject "bi" */;
-			developmentRegion = en;
+			developmentRegion = tr;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,

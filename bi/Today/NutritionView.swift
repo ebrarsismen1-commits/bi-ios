@@ -70,6 +70,7 @@ struct NutritionView: View {
                     showsTarget = true
                 }
                 .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.teal)
                 .frame(minHeight: 44)
             }
         }
@@ -180,6 +181,7 @@ struct AddMealView: View {
                                         .font(.system(size: 24)).foregroundStyle(Theme.teal)
                                 }
                                 .frame(minHeight: 56)
+                                .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(selected.contains(food) ? .isSelected : [])
@@ -197,11 +199,20 @@ struct AddMealView: View {
                     if tracksCalories {
                         field("Kalori (isteğe bağlı)", text: $customKcal).keyboardType(.numberPad)
                     }
-                    PrimaryButton(title: "\(kind.title) olarak ekle", isEnabled: canSave, action: save)
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 16)
             }
+            .scrollDismissesKeyboard(.interactively)
+            // Pinned, so a pick near the top of the long list can be saved without scrolling.
+            .safeAreaInset(edge: .bottom) {
+                PrimaryButton(title: "\(kind.title) olarak ekle", isEnabled: canSave, action: save)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 8)
+                    .background(Theme.ground)
+            }
+            .keyboardDoneButton()
             .foregroundStyle(Theme.ink)
             .background(Theme.ground.ignoresSafeArea())
             .navigationTitle("Öğün ekle")

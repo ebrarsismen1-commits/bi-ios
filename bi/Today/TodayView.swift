@@ -14,7 +14,7 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                        Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "tr_TR"))))
                             .font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.muted)
                         Text("Bugün nasılsın?").font(Theme.display(30))
                     }
@@ -57,6 +57,7 @@ struct TodayView: View {
                 .padding(.vertical, 16)
             }
             .scrollDismissesKeyboard(.interactively)
+            .keyboardDoneButton()
             .foregroundStyle(Theme.ink)
             .background(Theme.ground.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)

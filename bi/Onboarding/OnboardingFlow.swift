@@ -47,10 +47,13 @@ struct OnboardingFlow: View {
                 Text(heading).font(Theme.display(32))
                 Text(explanation).font(.system(size: 15)).foregroundStyle(Theme.muted)
             }
+            // The inset keeps selection rings and strokes from being cut at the scroll edges.
             ScrollView {
-                stepContent.padding(.bottom, 8)
+                stepContent.padding(4).padding(.bottom, 8)
             }
+            .padding(.horizontal, -4)
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             VStack(spacing: 10) {
                 PrimaryButton(title: step == total ? "Başlayalım" : "Devam", isEnabled: canContinue) { step += 1 }
                 Text(footnote).font(.system(size: 13)).foregroundStyle(Theme.muted)
@@ -62,6 +65,7 @@ struct OnboardingFlow: View {
         .padding(.bottom, 16)
         .foregroundStyle(Theme.ink)
         .background(Theme.ground.ignoresSafeArea())
+        .keyboardDoneButton()
     }
 
     private var heading: String {

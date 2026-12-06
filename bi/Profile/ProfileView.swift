@@ -77,6 +77,7 @@ struct ProfileView: View {
                 .card(padding: 4)
                 Button("Hesabımı ve verilerimi sil", role: .destructive) { confirmsDelete = true }
                     .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Theme.fuchsia)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .padding(.horizontal, 24)
