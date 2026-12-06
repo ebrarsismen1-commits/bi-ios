@@ -118,4 +118,11 @@ export const interact = onCall(async (request) => {
 export const cleanUpDeletedUser = v1.region("europe-west1").auth.user().onDelete(async (user) => {
   await leave(user.uid);
   await db.doc(`profiles/${user.uid}`).delete();
+  // Drops, nudges and applause the person sent or received go with them.
+  const writer = db.bulkWriter();
+  for (const field of ["from", "to"]) {
+    const found = await db.collection("interactions").where(field, "==", user.uid).get();
+    found.docs.forEach((doc) => writer.delete(doc.ref));
+  }
+  await writer.close();
 });

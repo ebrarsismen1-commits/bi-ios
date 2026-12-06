@@ -92,3 +92,33 @@ test("two people share an archipelago; a stranger sees nothing", async () => {
   // A removed archipelago reads as refused, which does not reveal whether a code ever existed.
   assert.equal(await read(ada, `circles/${circleId}`), 403);
 });
+
+async function owner(path: string): Promise<any> {
+  const response = await fetch(`${DOCS}/${path}`, { headers: { Authorization: "Bearer owner" } });
+  return response.json();
+}
+
+test("a deleted account leaves no trace in the archipelago", async () => {
+  const [ada, nar] = [await signUp(), await signUp()];
+  await writeProfile(ada, profile);
+  await writeProfile(nar, { ...profile, nickname: "nar" });
+  const { circleId, code } = (await call(ada, "createCircle", { name: "Koy" })).result;
+  await call(nar, "joinCircle", { code });
+  assert.ok((await call(ada, "interact", { to: nar.uid, kind: "drop" })).result);
+  assert.ok((await call(nar, "interact", { to: ada.uid, kind: "applause" })).result);
+
+  await fetch(`${AUTH}/accounts:delete?key=fake`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: nar.token }),
+  });
+
+  const involving = async () => {
+    const all = ((await owner("interactions?pageSize=300")).documents ?? []) as any[];
+    return all.filter((d) => [d.fields.from.stringValue, d.fields.to.stringValue].includes(nar.uid)).length;
+  };
+  for (let i = 0; i < 50 && (await involving()) > 0; i++) await new Promise((r) => setTimeout(r, 200));
+
+  assert.equal(await involving(), 0);
+  assert.equal((await owner(`profiles/${nar.uid}`)).error?.code, 404);
+  const members = (await owner(`circles/${circleId}`)).fields.memberIds.arrayValue.values.map((v: any) => v.stringValue);
+  assert.deepEqual(members, [ada.uid]);
+});
