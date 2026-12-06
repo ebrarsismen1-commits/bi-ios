@@ -49,7 +49,7 @@ struct OptionRow: View {
                 Spacer(minLength: 0)
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(Theme.text(.symbol))
-                    .foregroundStyle(isSelected ? Theme.teal : Theme.line)
+                    .foregroundStyle(isSelected ? Theme.teal : Theme.muted)
             }
             .foregroundStyle(Theme.ink)
             .padding(.horizontal, 16)

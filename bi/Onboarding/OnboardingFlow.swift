@@ -12,6 +12,9 @@ struct OnboardingFlow: View {
     @State private var calorieTracking = false
     @State private var weightGoal: WeightGoal = .koru
     @State private var activity: ActivityLevel = .orta
+    /// Pregnancy, breastfeeding, an eating disorder history or a condition such as diabetes:
+    /// no target is worked out. Only used here, never stored.
+    @State private var needsExpert = false
     @State private var ageText = ""
     @State private var heightText = ""
     @State private var weightText = ""
@@ -84,7 +87,7 @@ struct OnboardingFlow: View {
 
     private var explanation: String {
         switch step {
-        case 1: "Birden fazla seçebilirsin. Planını buna göre kuruyoruz."
+        case 1: "Birden fazla seçebilirsin."
         case 2: "Alışkanlıklarını buna göre kuruyoruz. Sonra değiştirebilirsin."
         case 3: "Azla başla. İstediğin zaman ekleyip çıkarabilirsin."
         case 4: "Tempo, günde kaç bi' şey hedeflediğini belirler."
@@ -96,11 +99,11 @@ struct OnboardingFlow: View {
     private var footnote: String {
         switch step {
         case 1: "Yaklaşık 2 dakika sürer."
-        case 2: "Takip ücretsiz. Wellness adan bi'+ ile açılır."
+        case 2: "Birden fazla seçebilirsin."
         case 3: "\(habitIDs.count) tane seçtin."
         case 4: "Emin değilsen Dengeli ile başla."
         case 5: "Takma adını sonra değiştirebilirsin."
-        default: "Alışkanlık takibi ücretsiz. Wellness adan bi'+ ile açılır."
+        default: "Alışkanlık takibi ücretsiz. Adan bi'+ ile açılır."
         }
     }
 
@@ -219,31 +222,47 @@ struct OnboardingFlow: View {
 
     /// The estimate from the three numbers, or nil until they are all filled in and in range.
     private var calorieResult: CalorieEstimate.Result? {
-        guard let age = Int(ageText), let height = Int(heightText), let weight = Int(weightText) else { return nil }
+        guard !needsExpert, let age = Int(ageText), let height = Int(heightText), let weight = Int(weightText) else { return nil }
         return CalorieEstimate.target(age: age, heightCm: height, weightKg: weight, activity: activity, goal: weightGoal)
     }
 
     private var calorieSetup: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Hedefin ne?").font(Theme.text(.body, .semibold))
-            HStack(spacing: 8) {
-                ForEach(WeightGoal.allCases) { option in
-                    Pill(title: option.title, isSelected: weightGoal == option) { weightGoal = option }
-                }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Hamileysen, emziriyorsan, yeme bozukluğu geçmişin ya da diyabet gibi bir sağlık durumun varsa bu hesap sana uygun olmayabilir. Hedefini bir diyetisyen ya da hekimle belirlemeni öneririz.")
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Pill(title: "Bunlardan biri bana uyuyor", isSelected: needsExpert) { needsExpert.toggle() }
             }
-            HStack(spacing: 8) {
-                numberField("Yaş", text: $ageText)
-                numberField("Boy (cm)", text: $heightText)
-                numberField("Kilo (kg)", text: $weightText)
-            }
-            Text("Günlük hareketin").font(Theme.text(.body, .semibold))
-            HStack(spacing: 8) {
-                ForEach(ActivityLevel.allCases) { option in
-                    Pill(title: option.title, isSelected: activity == option) { activity = option }
+            .card(padding: 14, radius: 18)
+            if !needsExpert {
+                Text("Şu an neye odaklanmak istersin?").font(Theme.text(.body, .semibold))
+                HStack(spacing: 8) {
+                    ForEach(WeightGoal.allCases) { option in
+                        Pill(title: option.title, isSelected: weightGoal == option) { weightGoal = option }
+                    }
                 }
+                HStack(spacing: 8) {
+                    numberField("Yaş", text: $ageText)
+                    numberField("Boy (cm)", text: $heightText)
+                    numberField("Kilo (kg)", text: $weightText)
+                }
+                Text("Günlük hareketin").font(Theme.text(.body, .semibold))
+                HStack(spacing: 8) {
+                    ForEach(ActivityLevel.allCases) { option in
+                        Pill(title: option.title, isSelected: activity == option) { activity = option }
+                    }
+                }
+                Text(activity.detail).font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
             }
             VStack(alignment: .leading, spacing: 4) {
-                if let result = calorieResult {
+                if needsExpert {
+                    Text("Hedef koymadan da öğünlerini ve kalorini takip edebilirsin.")
+                        .font(Theme.text(.footnote)).foregroundStyle(Theme.ink)
+                } else if let age = Int(ageText), age < CalorieEstimate.minimumAge {
+                    Text("18 yaşından küçükler için kalori hedefi hesaplamıyoruz. Büyüme döneminde ihtiyaçlar farklıdır; bir uzmana danışabilirsin.")
+                        .font(Theme.text(.footnote)).foregroundStyle(Theme.ink)
+                } else if let result = calorieResult {
                     Text("Önerilen hedef: \(result.kcal) kcal").font(Theme.text(.body, .semibold))
                     if let note = result.note {
                         Text(note).font(Theme.text(.footnote)).foregroundStyle(Theme.ink)
@@ -296,7 +315,8 @@ struct OnboardingFlow: View {
         model.state.calorieTracking = calorieTracking
         if calorieTracking, let result = calorieResult {
             model.state.calorieTarget = result.kcal
-            model.state.weightGoal = weightGoal
+            // Saved as the aim the number was worked out for, e.g. keeping weight when underweight.
+            model.state.weightGoal = result.goal
         }
         model.setReminder(hour: reminderHour)
         model.state.onboarded = true
@@ -314,7 +334,7 @@ struct WelcomeView: View {
             IslandView(items: 3, height: 150, showsSky: false)
             Text("Kendi adanı büyüt.\nHep bi' arada.").font(Theme.display(34))
             VStack(alignment: .leading, spacing: 14) {
-                bullet("leaf.fill", "bi'+ ile her bi' şey wellness adana yeni bir köşe ekler.")
+                bullet("leaf.fill", "bi'+ ile yaptığın her şey adana yeni bir köşe ekler.")
                 bullet("face.smiling", "Ruh halin, alışkanlıkların ve nefes seansların tek yerde.")
                 bullet("person.3.fill", "Arkadaşlarının adalarını gez, ortak takımadanı kur.")
             }

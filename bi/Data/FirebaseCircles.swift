@@ -12,6 +12,8 @@ final class FirebaseCircles: CircleBackend {
 
     private var uid: String?
     private var today = ""
+    /// The day the server files interactions under; see `DayKey.serverToday`.
+    private var serverDay = ""
     private var onChange: ((Archipelago?) -> Void)?
 
     private var membershipListener: ListenerRegistration?
@@ -47,7 +49,7 @@ final class FirebaseCircles: CircleBackend {
     }
 
     func changeDay(_ today: String) {
-        guard today != self.today else { return }
+        guard today != self.today || DayKey.serverToday != serverDay else { return }
         self.today = today
         sent = [:]
         received = [:]
@@ -60,11 +62,12 @@ final class FirebaseCircles: CircleBackend {
         interactionListeners.forEach { $0.remove() }
         interactionListeners = []
         guard let uid else { return }
+        serverDay = DayKey.serverToday
         let interactions = db.collection("interactions")
         interactionListeners = [
-            interactions.whereField("from", isEqualTo: uid).whereField("day", isEqualTo: today)
+            interactions.whereField("from", isEqualTo: uid).whereField("day", isEqualTo: serverDay)
                 .addSnapshotListener { [weak self] snapshot, _ in self?.sentChanged(snapshot?.documents ?? []) },
-            interactions.whereField("to", isEqualTo: uid).whereField("day", isEqualTo: today)
+            interactions.whereField("to", isEqualTo: uid).whereField("day", isEqualTo: serverDay)
                 .addSnapshotListener { [weak self] snapshot, _ in self?.receivedChanged(snapshot?.documents ?? []) },
         ]
     }
@@ -169,6 +172,25 @@ final class FirebaseCircles: CircleBackend {
 
     func send(_ kind: InteractionKind, to neighbor: String) async throws {
         try await call("interact", ["to": neighbor, "kind": kind.rawValue], invalid: .offline)
+    }
+
+    func removeEverything() async throws {
+        let uid = try await FirebaseSetup.uid()
+        if circle != nil { try await leave() }
+        try await db.document("profiles/\(uid)").delete()
+        membershipListener?.remove()
+        circleListener?.remove()
+        interactionListeners.forEach { $0.remove() }
+        profileListeners.values.forEach { $0.remove() }
+        membershipListener = nil
+        circleListener = nil
+        interactionListeners = []
+        profileListeners = [:]
+        self.uid = nil
+        circle = nil
+        cards = [:]
+        sent = [:]
+        received = [:]
     }
 
     private func call(_ name: String, _ data: [String: String], invalid: CircleError) async throws {

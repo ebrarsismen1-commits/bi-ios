@@ -96,7 +96,7 @@ struct FitnessView: View {
                     Text("\(workout.kcal) kcal").font(Theme.text(.body, .semibold))
                     Button { model.removeWorkout(workout) } label: {
                         Image(systemName: "xmark.circle.fill").font(Theme.text(.title))
-                            .foregroundStyle(Theme.line).frame(width: 36, height: 44)
+                            .foregroundStyle(Theme.muted).frame(width: 44, height: 44)
                     }
                     .accessibilityLabel("\(workout.kind.title) sil")
                 }

@@ -11,7 +11,7 @@ struct AdaView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text(model.premium ? "\(model.state.nickname) Adası" : "Adam").font(Theme.display(30))
+                    Text(model.premium ? "\(model.state.nickname) Adası" : "Adan").font(Theme.display(30))
                     Spacer()
                     Text(model.premium ? "bi'+" : "Ücretsiz")
                         .font(Theme.text(.footnote, .semibold))
@@ -62,7 +62,7 @@ struct AdaView: View {
         let left = model.state.habits.count - model.doneToday
         if model.state.habits.isEmpty { return "Bir alışkanlık ekle" }
         if left == 0 { return "Adan bugün tamam" }
-        return model.premium ? "\(left) tane daha, adan büyüsün" : "Alışkanlıklar ücretsiz"
+        return model.premium ? "\(left) tane daha, adan büyüsün" : "\(left) tane kaldı"
     }
 
     private var island: some View {
@@ -77,11 +77,11 @@ struct AdaView: View {
             } else {
                 VStack(spacing: 10) {
                     Image(systemName: "lock.fill").font(Theme.text(.symbolXL)).foregroundStyle(Theme.pink)
-                    Text("Wellness adan bi'+ ile açılır").font(Theme.display(22)).multilineTextAlignment(.center)
+                    Text("Adan bi'+ ile açılır").font(Theme.display(22)).multilineTextAlignment(.center)
                     Text("Bugüne kadar \(model.state.drops) damla biriktirdin.")
                         .font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal)
                     Button { showsPaywall = true } label: {
-                        Text("bi'+ ile adamı aç")
+                        Text("bi'+ ile adanı aç")
                             .font(Theme.text(.body, .semibold)).foregroundStyle(Theme.ink)
                             .padding(.horizontal, 24).frame(height: 46)
                             .background(Theme.pink, in: Capsule())
@@ -108,7 +108,7 @@ struct AdaView: View {
         return Button { model.toggle(habit) } label: {
             HStack(spacing: 12) {
                 Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                    .font(Theme.text(.symbol)).foregroundStyle(done ? Theme.teal : Theme.line)
+                    .font(Theme.text(.symbol)).foregroundStyle(done ? Theme.teal : Theme.muted)
                 Text(habit.title).font(Theme.text(.body, done ? .semibold : .medium))
                 Spacer(minLength: 0)
                 if model.premium, let reward {
@@ -122,5 +122,9 @@ struct AdaView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(done ? .isSelected : [])
+        .sensoryFeedback(.success, trigger: done) { _, isDone in isDone }
+        .contextMenu {
+            Button("Listeden çıkar", systemImage: "trash", role: .destructive) { model.removeHabit(habit) }
+        }
     }
 }

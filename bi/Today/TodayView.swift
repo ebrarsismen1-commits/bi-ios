@@ -47,7 +47,7 @@ struct TodayView: View {
                     }
                     .buttonStyle(.plain)
                     Text("Bugün için bi' seans").font(Theme.text(.body, .semibold))
-                    HStack(spacing: 10) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                         ForEach(Array(Catalog.sessions.enumerated()), id: \.element.id) { index, item in
                             sessionCard(item, isFree: index == 0)
                         }
@@ -67,7 +67,9 @@ struct TodayView: View {
             if !focused { saveNote() }
         }
         .onDisappear(perform: saveNote)
-        .fullScreenCover(item: $session) { SessionView(session: $0) }
+        .fullScreenCover(item: $session) { item in
+            SessionView(session: item) { model.finish(item) }
+        }
         .sheet(isPresented: $showsPaywall) {
             PaywallView(onClose: { showsPaywall = false }, onUnlocked: { showsPaywall = false })
         }

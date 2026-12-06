@@ -95,6 +95,17 @@ struct UserStateTests {
         let result = CalorieEstimate.target(age: 25, heightCm: 170, weightKg: 50, activity: .az, goal: .ver)
         #expect(result?.kcal == 1550)
         #expect(result?.note != nil)
+        // Saved as keeping weight, since that is what the number was worked out for.
+        #expect(result?.goal == .koru)
+    }
+
+    @Test func theLowWeightNoteSurvivesTheFloor() throws {
+        let result = try #require(CalorieEstimate.target(age: 70, heightCm: 150, weightKg: 38, activity: .az, goal: .ver))
+        #expect(result.kcal == 1200)
+        #expect(result.goal == .koru)
+        let note = try #require(result.note)
+        #expect(note.contains("kilo vermeyi önermiyoruz"))
+        #expect(note.contains("1200"))
     }
 
     @Test func calorieEstimateNeverGoesBelowTheFloor() {

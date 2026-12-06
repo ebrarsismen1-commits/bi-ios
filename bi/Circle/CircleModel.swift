@@ -12,6 +12,8 @@ protocol CircleBackend: AnyObject {
     func join(code: String) async throws
     func leave() async throws
     func send(_ kind: InteractionKind, to neighbor: String) async throws
+    /// Before the account is deleted: leaves the archipelago, removes the card and stops listening.
+    func removeEverything() async throws
 }
 
 nonisolated enum CircleError: Error, Equatable {
@@ -65,6 +67,14 @@ final class CircleModel {
     func changeDay(_ today: String) {
         guard observing else { return }
         backend?.changeDay(today)
+    }
+
+    /// Leaves the archipelago and removes the card; `start` listens again for the next account.
+    func removeEverything() async throws {
+        guard let backend else { return }
+        try await backend.removeEverything()
+        observing = false
+        status = .loading
     }
 
     func publish(_ card: ProfileCard) async {

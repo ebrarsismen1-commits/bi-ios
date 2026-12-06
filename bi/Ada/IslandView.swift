@@ -56,6 +56,6 @@ struct IslandView: View {
         .clipShape(RoundedRectangle(cornerRadius: showsSky ? 24 : 0))
         .animation(.spring(duration: 0.4), value: items)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Wellness adan, \(min(max(items, 0), pieces.count)) köşe açık")
+        .accessibilityLabel("Adan, \(min(max(items, 0), pieces.count)) köşe açık")
     }
 }

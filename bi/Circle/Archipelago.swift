@@ -23,12 +23,14 @@ nonisolated struct ProfileCard: Equatable, Sendable {
 
     init(state: UserState, today: String) {
         let done = Set(state.log(on: today).done).intersection(state.habits.map(\.id)).count
+        // The server refuses a card whose done is above its total, and a total above 50.
+        let total = min(state.habits.count, 50)
         self.init(nickname: String(state.nickname.prefix(24)),
                   level: Self.level(drops: state.drops),
                   streak: state.streak(today: today),
                   drops: state.drops,
-                  done: min(done, state.habits.count),
-                  total: min(state.habits.count, 50),
+                  done: min(done, total),
+                  total: total,
                   day: today)
     }
 
@@ -86,6 +88,6 @@ nonisolated struct Archipelago: Equatable, Sendable {
 
     /// The text the invite share sheet sends.
     var invitation: String {
-        "bi' ile wellness adamı büyütüyorum. \(name) takımadama katıl: uygulamada Takımada > Davet koduyla katıl, kod \(code)"
+        "bi' ile adamı büyütüyorum. \(name) takımadama katıl: uygulamada Takımada > Davet koduyla katıl, kod \(code)"
     }
 }

@@ -18,6 +18,8 @@ final class AppModel {
     private let local = LocalStore()
     private let remote: Store?
     private var pendingSave: Task<Void, Never>?
+    /// True from a change until Firebase has it.
+    private var remoteIsBehind = false
 
     /// The archipelago: neighbors and the shared island.
     let circle: CircleModel
@@ -32,38 +34,68 @@ final class AppModel {
     func load() async {
         let localState = try? await local.load()
         let remoteState = try? await remote?.load()
-        state = remoteState ?? localState ?? UserState()
+        let chosen = Self.newer(local: localState, remote: remoteState)
+        var loaded = chosen ?? UserState()
+        // A goal outside the allowed range, e.g. from an older version, is dropped.
+        if let target = loaded.calorieTarget, !Self.isAcceptableCalorieTarget(target) { loaded.calorieTarget = nil }
+        state = loaded
         isLoaded = true
         todayKey = DayKey.today
+        // Changes that never reached Firebase, e.g. the app closed right after them, go up now.
+        if remote != nil, let localState, chosen == localState, localState != remoteState { commit() }
         circle.start(today: todayKey)
-        if state.onboarded { await circle.publish(ProfileCard(state: state, today: todayKey)) }
+        // Not awaited: offline, Firestore waits for the server and would hold everything below.
+        if state.onboarded { Task { [circle, state, todayKey] in await circle.publish(ProfileCard(state: state, today: todayKey)) } }
         // Keeps the schedule in step with the saved hour, e.g. after a reinstall. Never prompts.
         if state.onboarded { await reminders.apply(hour: state.reminderHour, ask: false) }
     }
 
+    /// The copy to start from: the more recently changed one, the server's when unsure.
+    static func newer(local: UserState?, remote: UserState?) -> UserState? {
+        guard let local, let remote else { return remote ?? local }
+        return (local.modified ?? .distantPast) > (remote.modified ?? .distantPast) ? local : remote
+    }
+
     /// Saves the current state: at once on the device, shortly after to Firebase.
     func commit() {
+        state.modified = .now
         let snapshot = state
         let day = todayKey
+        remoteIsBehind = remote != nil
         pendingSave?.cancel()
-        pendingSave = Task { [local, remote, circle] in
+        pendingSave = Task { [weak self, local, remote, circle] in
             try? await local.save(snapshot)
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled else { return }
-            try? await remote?.save(snapshot)
+            if (try? await remote?.save(snapshot)) != nil, !Task.isCancelled { self?.remoteIsBehind = false }
             // Neighbors see only the nickname and counts, refreshed with every save.
             if snapshot.onboarded { await circle.publish(ProfileCard(state: snapshot, today: day)) }
         }
     }
 
-    /// Removes the person's data here and in Firebase, then starts over at onboarding.
-    func deleteEverything() async {
+    /// Sends a change still waiting for Firebase now, e.g. when the app goes to the background.
+    func flush() async {
+        guard remoteIsBehind, let remote else { return }
         pendingSave?.cancel()
+        let snapshot = state
+        try? await local.save(snapshot)
+        if (try? await remote.save(snapshot)) != nil { remoteIsBehind = false }
+    }
+
+    /// Removes the person's data in Firebase and here, then starts over at onboarding.
+    /// Throws when the server copy could not be removed; then nothing here is changed.
+    func deleteEverything() async throws {
+        pendingSave?.cancel()
+        // A save already sending must not recreate the server copy after it is deleted.
+        await pendingSave?.value
+        try await circle.removeEverything()
+        try await remote?.deleteAll()
         try? await local.deleteAll()
-        try? await remote?.deleteAll()
+        remoteIsBehind = false
         await reminders.apply(hour: nil, ask: false)
         // A subscription belongs to the Apple Account, so it is not cancelled here.
         state = UserState()
+        circle.start(today: todayKey)
     }
 
     // MARK: Today
@@ -74,7 +106,7 @@ final class AppModel {
     /// Call when the day may have changed; does nothing if it has not.
     func dayMayHaveChanged() async {
         guard rollOver(to: DayKey.today) else { return }
-        if state.onboarded { await circle.publish(ProfileCard(state: state, today: todayKey)) }
+        if state.onboarded { Task { [circle, state, todayKey] in await circle.publish(ProfileCard(state: state, today: todayKey)) } }
     }
 
     /// Moves "today" to `key`. False when it already was that day.
@@ -106,11 +138,27 @@ final class AppModel {
         today = log
     }
 
+    /// Finishing a guided session ticks its habit, if the person has it and has not ticked it yet.
+    func finish(_ session: GuidedSession) {
+        guard let id = session.habitID, let habit = state.habits.first(where: { $0.id == id }),
+              !isDone(habit) else { return }
+        toggle(habit)
+    }
+
+    /// Neighbors' cards count at most this many habits.
+    static let maxHabits = 50
+
     func addHabit(title: String) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty, state.habits.count < Self.maxHabits else { return }
         let area = state.areas.first ?? .bakim
         state.habits.append(Habit(id: UUID().uuidString, title: String(trimmed.prefix(40)), area: area))
+        commit()
+    }
+
+    /// Days already logged keep the habit's tick; it only leaves the list.
+    func removeHabit(_ habit: Habit) {
+        state.habits.removeAll { $0.id == habit.id }
         commit()
     }
 

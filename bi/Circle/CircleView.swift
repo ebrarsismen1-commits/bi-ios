@@ -15,7 +15,7 @@ struct CircleView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        Text("Takımadan").font(Theme.display(30))
+                        Text("Takımadanız").font(Theme.display(30))
                         Spacer()
                         if model.premium, case .member(let archipelago) = circle.status {
                             ShareLink(item: archipelago.invitation) {
@@ -50,7 +50,7 @@ struct CircleView: View {
     @ViewBuilder private var content: some View {
         switch circle.status {
         case .unavailable:
-            note("Takımada sunucuya bağlanınca açılır. Bu sürümde bağlantı yok.")
+            note("Takımada şu an kullanılamıyor. Hazır olunca burada açılacak.")
         case .loading:
             ProgressView().frame(maxWidth: .infinity, minHeight: 120)
         case .none:
@@ -86,9 +86,13 @@ struct CircleView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Davet koduyla katıl").font(Theme.text(.body, .semibold))
                 field("6 haneli kod", text: $code)
+                    .onChange(of: code) { _, value in
+                        let clean = String(value.uppercased().filter { $0.isLetter || $0.isNumber }.prefix(6))
+                        if clean != value { code = clean }
+                    }
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                PrimaryButton(title: "Katıl", kind: .fuchsia, isEnabled: code.count >= 6 && !circle.isWorking) {
+                PrimaryButton(title: "Katıl", kind: .fuchsia, isEnabled: code.count == 6 && !circle.isWorking) {
                     Task { await circle.join(code: code) }
                 }
             }
@@ -118,7 +122,7 @@ struct CircleView: View {
             }
             Text("Bugün \(active) / \(archipelago.memberCount) kişi adasını suladı.").font(Theme.text(.label))
             if let received = receivedLine(archipelago) {
-                Text(received).font(Theme.text(.footnote, .semibold)).foregroundStyle(Theme.pink)
+                Text(received).font(Theme.text(.footnote, .semibold)).foregroundStyle(Color.white)
             }
         }
         .foregroundStyle(Color.white)
@@ -131,7 +135,7 @@ struct CircleView: View {
         let parts = [
             archipelago.received[.drop].map { "\($0) damla" },
             archipelago.received[.applause].map { "\($0) alkış" },
-            archipelago.received[.nudge].map { "\($0) dürtme" },
+            archipelago.received[.nudge].map { "\($0) selam" },
         ].compactMap { $0 }
         return parts.isEmpty ? nil : "Bugün sana: " + parts.joined(separator: " · ")
     }
@@ -143,12 +147,12 @@ struct CircleView: View {
                 .saturation(neighbor.done == 0 ? 0.2 : 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(neighbor.nickname).font(Theme.text(.body, .semibold))
-                Text("Seviye \(neighbor.level) · \(neighbor.done == 0 ? "bugün kuru" : "bugün suladı")")
+                Text("Seviye \(neighbor.level) · \(neighbor.done == 0 ? "bugün henüz sulamadı" : "bugün suladı")")
                     .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
             }
             if neighbor.done == 0 {
                 Button { Task { await circle.send(.nudge, to: neighbor.id) } } label: {
-                    Text(nudged ? "Dürtüldü" : "Dürt")
+                    Text(nudged ? "Selam gönderildi" : "Selam gönder")
                         .font(Theme.text(.label, .semibold)).foregroundStyle(Theme.teal)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .overlay(Capsule().stroke(Theme.teal, lineWidth: 1.5))

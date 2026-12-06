@@ -15,10 +15,15 @@ struct NutritionView: View {
             VStack(alignment: .leading, spacing: 14) {
                 if tracksCalories { summary }
                 meals
+                plateTip
                 water
+                Text("1 bardak ≈ 200 ml. Sıcakta, hareketli günlerde ya da emzirirken daha fazlası gerekebilir. Kalp ya da böbrek rahatsızlığın varsa hekiminin önerisine uy.")
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
                 PrimaryButton(title: "Öğün ekle", kind: .fuchsia) { showsAdd = true }
                 if tracksCalories {
-                    Text("Kalori değerleri yaklaşık tahminlerdir.")
+                    Text("Kalori değerleri yaklaşık tahminlerdir. Her gün aynı olmak zorunda değil; haftanın geneline bak.")
+                        .multilineTextAlignment(.center)
                         .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity)
                 }
@@ -32,11 +37,12 @@ struct NutritionView: View {
         .sheet(isPresented: $showsAdd) { AddMealView() }
         .alert("Günlük kalori hedefi", isPresented: $showsTarget) {
             TextField("örn. 1900", text: $targetText).keyboardType(.numberPad)
-            Button("Kaydet") { targetRefused = !model.setCalorieTarget(Int(targetText)) }
-            Button("Hedefi kaldır", role: .destructive) { model.setCalorieTarget(nil) }
+            // Text that is not a number is refused, never read as "no goal".
+            Button("Kaydet") { targetRefused = Int(targetText).map { !model.setCalorieTarget($0) } ?? true }
+            Button("Hedefi kaldır") { model.setCalorieTarget(nil) }
             Button("Vazgeç", role: .cancel) {}
         } message: {
-            Text("1200 ile 5000 kcal arasında bir hedef yazabilirsin.")
+            Text("İstersen 1200 ile 5000 kcal arasında bir hedef yaz. Hedefsiz takip etmek de olur.")
         }
         .alert("Bu hedef kaydedilmedi", isPresented: $targetRefused) {
             Button("Tamam", role: .cancel) {}
@@ -64,7 +70,9 @@ struct NutritionView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(target.map { "\(eaten) / \($0) kilokalori" } ?? "\(eaten) kilokalori")
             VStack(alignment: .leading, spacing: 8) {
-                Text("Yakılan \(model.today.kcalBurned) kcal").font(Theme.text(.body, .semibold))
+                // Shown apart from what was eaten and never subtracted from it.
+                Text("Hareketle yaklaşık \(model.today.kcalBurned) kcal")
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                 Button(target == nil ? "Hedef belirle" : "Hedefi değiştir") {
                     targetText = target.map { "\($0)" } ?? ""
                     showsTarget = true
@@ -99,7 +107,7 @@ struct NutritionView: View {
                             Spacer()
                             Button { model.removeMeal(meal) } label: {
                                 Image(systemName: "xmark.circle.fill").font(Theme.text(.title))
-                                    .foregroundStyle(Theme.line).frame(width: 44, height: 36)
+                                    .foregroundStyle(Theme.muted).frame(width: 44, height: 44)
                             }
                             .accessibilityLabel("\(meal.title) sil")
                         }
@@ -111,6 +119,17 @@ struct NutritionView: View {
         }
         .padding(.horizontal, 12)
         .card(padding: 4)
+    }
+
+    private var plateTip: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Tabağını dengele").font(Theme.text(.body, .semibold))
+            Text("Yarısı sebze ya da salata, çeyreği protein (yumurta, tavuk, balık, baklagil), çeyreği tam tahıl. Yanına yoğurt ya da ayran.")
+                .font(Theme.text(.footnote)).foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(padding: 14, radius: 18)
     }
 
     private var water: some View {

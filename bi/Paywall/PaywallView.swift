@@ -28,11 +28,11 @@ struct PaywallView: View {
                 .accessibilityLabel("Kapat")
             }
             IslandView(items: 4, height: 110, showsSky: false)
-            Text("Wellness adan\nseni bekliyor.").font(Theme.display(30))
+            Text("Adan\nseni bekliyor.").font(Theme.display(30))
             VStack(alignment: .leading, spacing: 10) {
                 benefit("Her alışkanlık adana yeni bir köşe ekler: kaynak, spa, hamak.")
                 benefit("Komşu adaları gez, arkadaşlarınla ortak ada kur.")
-                benefit("Bütün nefes, esneme ve uyku seansları açılır.")
+                benefit("Sabah açılışı, akşam esnemesi ve uyku öncesi nefes açılır.")
             }
             VStack(spacing: 10) {
                 plan("Yıllık", detail: price(.yearly, per: "yıl"), badge: "En avantajlı", isSelected: yearly) { yearly = true }
@@ -44,7 +44,7 @@ struct PaywallView: View {
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
             if let message {
-                Text(message).font(Theme.text(.footnote, .semibold)).foregroundStyle(Theme.pink)
+                Text(message).font(Theme.text(.footnote, .semibold)).foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
             }
             if purchases.products.isEmpty && !purchases.isLoadingProducts {
@@ -53,7 +53,7 @@ struct PaywallView: View {
                     Task { await purchases.loadProducts() }
                 }
             } else {
-                PrimaryButton(title: purchases.isWorking ? "Bekleniyor…" : "bi'+ ile adamı aç", kind: .pink,
+                PrimaryButton(title: purchases.isWorking ? "Bekleniyor…" : "bi'+ ile adanı aç", kind: .pink,
                               isEnabled: purchases.products[selectedPlan] != nil && !purchases.isWorking, action: buy)
             }
             VStack(spacing: 2) {

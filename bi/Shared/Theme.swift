@@ -23,6 +23,9 @@ enum Theme {
 
     static let avatars = [teal, fuchsia, turquoise, pink, Color(hex: 0xE6D9F2)]
 
+    /// The initial on an avatar: white on the two dark colors, ink on the light ones.
+    static func onAvatar(_ index: Int) -> Color { index < 2 ? .white : ink }
+
     /// Headings. The design uses Bricolage Grotesque; until the font files are added this is
     /// the system rounded face.
     static func display(_ size: CGFloat) -> Font {

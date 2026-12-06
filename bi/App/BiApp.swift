@@ -28,7 +28,7 @@ struct RootView: View {
                 OnboardingFlow()
             } else {
                 TabView {
-                    AdaView().tabItem { Label("Adam", systemImage: "leaf.fill") }
+                    AdaView().tabItem { Label("Ada", systemImage: "leaf.fill") }
                     TodayView().tabItem { Label("Bugün", systemImage: "sun.max.fill") }
                     CircleView().tabItem { Label("Takımada", systemImage: "person.3.fill") }
                     ProfileView().tabItem { Label("Ben", systemImage: "person.fill") }
@@ -42,7 +42,16 @@ struct RootView: View {
             Task { await model.dayMayHaveChanged() }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.dayMayHaveChanged() } }
+            switch phase {
+            case .active:
+                Task { await model.dayMayHaveChanged() }
+                // A subscription can run out without a transaction update while the app sleeps.
+                Task { await model.purchases.refresh() }
+            case .background:
+                Task { await model.flush() }
+            default:
+                break
+            }
         }
     }
 }

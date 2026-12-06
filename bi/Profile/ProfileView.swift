@@ -6,6 +6,8 @@ struct ProfileView: View {
     @Environment(AppModel.self) private var model
     @State private var showsPaywall = false
     @State private var confirmsDelete = false
+    @State private var isDeleting = false
+    @State private var deleteFailed = false
     @State private var showsRename = false
     @State private var newNickname = ""
     @State private var managesSubscription = false
@@ -18,7 +20,7 @@ struct ProfileView: View {
                     Circle().fill(Theme.avatars[min(max(model.state.avatar, 0), Theme.avatars.count - 1)])
                         .frame(width: 60, height: 60)
                         .overlay(Text(model.state.nickname.prefix(1).uppercased())
-                            .font(Theme.display(26)).foregroundStyle(Color.white))
+                            .font(Theme.display(26)).foregroundStyle(Theme.onAvatar(model.state.avatar)))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Button {
@@ -92,7 +94,13 @@ struct ProfileView: View {
                     .font(Theme.text(.label, .medium))
                     .foregroundStyle(Theme.teal)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                Button("Hesabımı ve verilerimi sil", role: .destructive) { confirmsDelete = true }
+                Button(role: .destructive) { confirmsDelete = true } label: {
+                    HStack(spacing: 8) {
+                        if isDeleting { ProgressView() }
+                        Text(isDeleting ? "Siliniyor…" : "Hesabımı ve verilerimi sil")
+                    }
+                }
+                .disabled(isDeleting)
                     .font(Theme.text(.label, .medium))
                     .foregroundStyle(Theme.fuchsia)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -116,11 +124,22 @@ struct ProfileView: View {
             Button("Kaydet") { model.rename(newNickname) }
             Button("Vazgeç", role: .cancel) {}
         }
-        .confirmationDialog("Bütün verilerin silinsin mi?", isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button("Sil", role: .destructive) { Task { await model.deleteEverything() } }
+        .confirmationDialog("Hesabın ve bütün verilerin silinsin mi?", isPresented: $confirmsDelete, titleVisibility: .visible) {
+            Button("Sil", role: .destructive) {
+                Task {
+                    isDeleting = true
+                    defer { isDeleting = false }
+                    do { try await model.deleteEverything() } catch { deleteFailed = true }
+                }
+            }
             Button("Vazgeç", role: .cancel) {}
         } message: {
-            Text("Alışkanlıkların, günlüklerin ve adan kalıcı olarak silinir. Geri alınamaz.")
+            Text("Alışkanlıkların, günlüklerin, adan ve takımada üyeliğin kalıcı olarak silinir. Abonelik Apple Hesabından ayrıca iptal edilir. Geri alınamaz.")
+        }
+        .alert("Silinemedi", isPresented: $deleteFailed) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Sunucuya ulaşılamadı, hiçbir şey silinmedi. İnternet bağlantını kontrol edip tekrar dene.")
         }
     }
 

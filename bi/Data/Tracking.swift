@@ -96,18 +96,73 @@ nonisolated struct Workout: Codable, Identifiable, Equatable, Sendable {
     var kcal: Int
 }
 
+/// Which way the breath goes during a step; the circle grows and shrinks with it.
+nonisolated enum BreathPhase: Hashable, Sendable {
+    case inhale, exhale, still
+
+    /// How large the breathing circle is during this phase.
+    var scale: Double {
+        switch self {
+        case .inhale: 1
+        case .exhale: 0.6
+        case .still: 0.8
+        }
+    }
+}
+
 nonisolated struct SessionStep: Hashable, Sendable {
     let text: String
     let seconds: Int
+    var phase: BreathPhase = .still
+    /// A short cue shown under the step, such as how to keep the back safe.
+    var detail: String? = nil
 }
 
-/// A guided session: its steps repeat until `totalSeconds` have passed.
+/// A guided session: `intro` plays once, then `steps` repeat until `totalSeconds` have passed.
+/// Without a total, the session plays every step once.
 nonisolated struct GuidedSession: Identifiable, Hashable, Sendable {
     let id: String
     let title: String
     let subtitle: String
+    let intro: [SessionStep]
     let steps: [SessionStep]
     let totalSeconds: Int
+    /// The habit that finishing this session counts as done.
+    let habitID: String?
+    /// Shown before the session starts, beside the general safety note.
+    let note: String?
+
+    init(id: String, title: String, subtitle: String, intro: [SessionStep] = [], steps: [SessionStep],
+         totalSeconds: Int? = nil, habitID: String? = nil, note: String? = nil) {
+        self.id = id
+        self.title = title
+        self.subtitle = subtitle
+        self.intro = intro
+        self.steps = steps
+        self.totalSeconds = totalSeconds ?? (intro + steps).reduce(0) { $0 + $1.seconds }
+        self.habitID = habitID
+        self.note = note
+    }
+
+    /// The step being played `elapsed` seconds in, numbered across the intro and the steps.
+    func step(at elapsed: Int) -> (index: Int, step: SessionStep)? {
+        var position = max(elapsed, 0)
+        for (index, step) in intro.enumerated() {
+            if position < step.seconds { return (index, step) }
+            position -= step.seconds
+        }
+        let cycle = steps.reduce(0) { $0 + $1.seconds }
+        guard cycle > 0 else { return intro.last.map { (intro.count - 1, $0) } }
+        position %= cycle
+        for (index, step) in steps.enumerated() {
+            if position < step.seconds { return (intro.count + index, step) }
+            position -= step.seconds
+        }
+        return nil
+    }
+
+    /// Said before every session.
+    static let safetyNote = "Rahat bir yerde ol. Başın döner ya da nefesin daralırsa dur, normal nefesine dön. Hiçbir hareket acı vermemeli."
 }
 
 nonisolated extension Catalog {
@@ -115,37 +170,84 @@ nonisolated extension Catalog {
         Food(name: "Menemen", portion: "1 porsiyon", kcal: 250),
         Food(name: "Haşlanmış yumurta", portion: "1 adet", kcal: 75),
         Food(name: "Tam buğday ekmeği", portion: "1 dilim", kcal: 70),
-        Food(name: "Simit", portion: "1 adet", kcal: 280),
-        Food(name: "Mercimek çorbası", portion: "1 kase", kcal: 180),
+        Food(name: "Simit", portion: "1 adet", kcal: 320),
+        Food(name: "Beyaz peynir", portion: "1 dilim (30 g)", kcal: 80),
+        Food(name: "Zeytin", portion: "5 adet", kcal: 40),
+        Food(name: "Yulaf", portion: "3 yemek kaşığı (30 g)", kcal: 115),
+        Food(name: "Mercimek çorbası", portion: "1 kase (~250 ml)", kcal: 180),
         Food(name: "Izgara tavuk", portion: "120 g", kcal: 200),
-        Food(name: "Pilav", portion: "1 porsiyon", kcal: 240),
-        Food(name: "Bulgur pilavı", portion: "1 porsiyon", kcal: 200),
-        Food(name: "Zeytinyağlı fasulye", portion: "1 porsiyon", kcal: 180),
+        Food(name: "Izgara köfte", portion: "4 adet (~120 g)", kcal: 280),
+        Food(name: "Pilav", portion: "1 porsiyon (~150 g)", kcal: 240),
+        Food(name: "Bulgur pilavı", portion: "1 porsiyon (~150 g)", kcal: 200),
+        Food(name: "Tam buğday makarna", portion: "1 porsiyon (~150 g pişmiş)", kcal: 210),
+        Food(name: "Zeytinyağlı fasulye", portion: "1 porsiyon (~200 g)", kcal: 180),
+        Food(name: "Kuru fasulye", portion: "1 porsiyon (~200 g)", kcal: 250),
+        Food(name: "Nohut yemeği", portion: "1 porsiyon (~200 g)", kcal: 260),
+        Food(name: "Mevsim salata", portion: "1 tabak, 1 tatlı kaşığı zeytinyağı", kcal: 80),
+        Food(name: "Domates salatalık", portion: "1 tabak", kcal: 30),
         Food(name: "Cacık", portion: "1 kase", kcal: 90),
-        Food(name: "Yoğurt", portion: "1 kase", kcal: 120),
+        Food(name: "Yoğurt", portion: "1 kase (~200 g)", kcal: 120),
+        Food(name: "Ayran", portion: "1 bardak (200 ml)", kcal: 75),
         Food(name: "Elma", portion: "1 adet", kcal: 80),
-        Food(name: "Ceviz", portion: "1 avuç", kcal: 190),
+        Food(name: "Muz", portion: "1 orta boy", kcal: 100),
+        Food(name: "Ceviz", portion: "1 avuç (~30 g)", kcal: 190),
+        Food(name: "Türk kahvesi (şekersiz)", portion: "1 fincan", kcal: 5),
     ]
 
     static let sessions = [
+        // A longer out-breath calms without holding the breath, which is safer for beginners.
         GuidedSession(
-            id: "nefes", title: "3 dakika nefes", subtitle: "Zihin · sakinleş",
+            id: "nefes", title: "3 dakika nefes", subtitle: "Zihin · uzun nefes ver",
             steps: [
-                SessionStep(text: "Burnundan nefes al", seconds: 4),
-                SessionStep(text: "Tut", seconds: 4),
-                SessionStep(text: "Ağzından yavaşça ver", seconds: 6),
+                SessionStep(text: "Burnundan yavaşça nefes al", seconds: 4, phase: .inhale),
+                SessionStep(text: "Yavaşça ver, acele etme", seconds: 6, phase: .exhale),
             ],
-            totalSeconds: 180
+            totalSeconds: 180, habitID: "nefes"
         ),
         GuidedSession(
-            id: "esneme", title: "Akşam esnemesi", subtitle: "Hareket · 8 dakika",
+            id: "sabah", title: "Sabah açılışı", subtitle: "Hareket · 4 dakika",
             steps: [
-                SessionStep(text: "Boynunu yavaşça iki yana eğ", seconds: 60),
-                SessionStep(text: "Omuzlarını geriye doğru çevir", seconds: 60),
-                SessionStep(text: "Öne eğil, kollarını serbest bırak", seconds: 60),
-                SessionStep(text: "Sırtüstü uzan, dizlerini göğsüne çek", seconds: 60),
+                SessionStep(text: "Ayakta dur, ayakların kalça genişliğinde", seconds: 20,
+                            detail: "Dizlerin hafif yumuşak, omuzların rahat."),
+            ] + Array(repeating: [
+                SessionStep(text: "Nefes alırken kollarını yukarı kaldır", seconds: 4, phase: .inhale),
+                SessionStep(text: "Nefes verirken indir", seconds: 6, phase: .exhale),
+            ], count: 4).flatMap { $0 } + [
+                SessionStep(text: "Sağa uzan, sol kolun yukarıda", seconds: 25, detail: "Belini sıkıştırmadan, yana doğru uza."),
+                SessionStep(text: "Şimdi sola uzan", seconds: 25, detail: "Sağ kolun yukarıda."),
+                SessionStep(text: "Ellerini dizlerine koy, sırtını yuvarla ve aç", seconds: 40,
+                            detail: "Nefes verirken yuvarla, alırken göğsünü aç."),
+                SessionStep(text: "Kalçanı iki yöne çevir", seconds: 30, detail: "Yavaş ve küçük daireler."),
+                SessionStep(text: "Bileklerini ve ayak bileklerini çevir", seconds: 30),
+                SessionStep(text: "Dik dur, üç derin nefes al", seconds: 30),
+            ]
+        ),
+        GuidedSession(
+            id: "esneme", title: "Akşam esnemesi", subtitle: "Hareket · 5 dakika",
+            steps: [
+                SessionStep(text: "Dik otur, omuzlarını bırak", seconds: 30, detail: "Birkaç sakin nefes al."),
+                SessionStep(text: "Sağ kulağını sağ omzuna yaklaştır", seconds: 30, detail: "Omzunu kaldırma, zorlama."),
+                SessionStep(text: "Şimdi sol tarafa", seconds: 30, detail: "Başını geriye atma."),
+                SessionStep(text: "Omuzlarını geriye doğru çevir", seconds: 30, detail: "Yavaş ve geniş daireler."),
+                SessionStep(text: "Ayakta, dizlerini bükerek öne sarkı", seconds: 40,
+                            detail: "Başın ve kolların serbest. Belin ağrırsa dizlerini daha çok bük."),
+                SessionStep(text: "Omur omur yavaşça doğrul", seconds: 20, detail: "Başını en son kaldır."),
+                SessionStep(text: "Sırtüstü uzan, dizlerini göğsüne çek", seconds: 40, detail: "Belin yere yaslı, nefesin rahat."),
+                SessionStep(text: "Dizler bir yana, bakışın öbür yana", seconds: 25, detail: "Omuzların yerde kalsın."),
+                SessionStep(text: "Şimdi öbür taraf", seconds: 25, detail: "Zorlamadan."),
+                SessionStep(text: "Kollarını yana aç, sadece nefes al", seconds: 30),
             ],
-            totalSeconds: 480
+            habitID: "esne",
+            note: "Hamileysen, yakın zamanda ameliyat olduysan ya da belin veya boynun ağrıyorsa önce doktoruna danış. Hamilelikte sırtüstü adımları yan yatarak yap."
+        ),
+        GuidedSession(
+            id: "uyku", title: "Uyku öncesi nefes", subtitle: "Zihin · 4 dakika",
+            intro: [SessionStep(text: "Uzan ya da rahat otur", seconds: 20, detail: "Gözlerini kapatabilirsin.")],
+            steps: [
+                SessionStep(text: "Burnundan nefes al", seconds: 4, phase: .inhale),
+                SessionStep(text: "Çok yavaş ver", seconds: 8, phase: .exhale),
+            ],
+            totalSeconds: 260, habitID: "nefes"
         ),
     ]
 }
@@ -157,12 +259,12 @@ nonisolated extension DayKey {
             let numbers = key.split(separator: "-").compactMap { Int($0) }
             guard numbers.count == 3 else { return nil }
             var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = .current
+            calendar.timeZone = .autoupdatingCurrent
             return calendar.date(from: DateComponents(year: numbers[0], month: numbers[1], day: numbers[2]))
         }
         guard let first = date(start), let second = date(end) else { return nil }
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
+        calendar.timeZone = .autoupdatingCurrent
         return calendar.dateComponents([.day], from: first, to: second).day
     }
 }

@@ -135,6 +135,8 @@ nonisolated struct UserState: Codable, Equatable, Sendable {
     var cycleStart: String?
     var onboarded = false
     var days: [String: DayLog] = [:]
+    /// When this copy was last changed, so the newer of the device and server copies wins.
+    var modified: Date?
 
     func log(on day: String) -> DayLog { days[day] ?? DayLog() }
 
@@ -164,18 +166,23 @@ nonisolated struct UserState: Codable, Equatable, Sendable {
 
 /// Days as "yyyy-MM-dd" in the Gregorian calendar, so keys sort and compare as text.
 nonisolated enum DayKey {
-    private static func calendar() -> Calendar {
+    /// Follows the device's time zone, also after it changes while the app runs.
+    private static func calendar(_ zone: TimeZone = .autoupdatingCurrent) -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
+        calendar.timeZone = zone
         return calendar
     }
 
-    static func key(for date: Date) -> String {
-        let parts = calendar().dateComponents([.year, .month, .day], from: date)
+    static func key(for date: Date, in zone: TimeZone = .autoupdatingCurrent) -> String {
+        let parts = calendar(zone).dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
     static var today: String { key(for: Date()) }
+
+    /// The Cloud Functions count drops, applause and greetings per day in Istanbul time.
+    static let serverZone = TimeZone(identifier: "Europe/Istanbul") ?? .gmt
+    static var serverToday: String { key(for: Date(), in: serverZone) }
 
     static func previous(_ key: String) -> String {
         let numbers = key.split(separator: "-").compactMap { Int($0) }
