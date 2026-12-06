@@ -98,7 +98,7 @@ struct OnboardingFlow: View {
         case 1: "Yaklaşık 2 dakika sürer."
         case 2: "Takip ücretsiz. Wellness adan bi'+ ile açılır."
         case 3: "\(habitIDs.count) tane seçtin."
-        case 4: "Seri dondurma hakkın her tempoda var."
+        case 4: "Emin değilsen Dengeli ile başla."
         case 5: "Takma adını sonra değiştirebilirsin."
         default: "Alışkanlık takibi ücretsiz. Wellness adan bi'+ ile açılır."
         }

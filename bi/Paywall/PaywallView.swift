@@ -15,6 +15,9 @@ struct PaywallView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            // The offer scrolls on short screens; buying, restoring and the legal links stay in view.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("bi'+").font(Theme.display(32)).foregroundStyle(Theme.pink)
                 Spacer()
@@ -35,7 +38,11 @@ struct PaywallView: View {
                 plan("Yıllık", detail: price(.yearly, per: "yıl"), badge: "En avantajlı", isSelected: yearly) { yearly = true }
                 plan("Aylık", detail: price(.monthly, per: "ay"), badge: nil, isSelected: !yearly) { yearly = false }
             }
-            Spacer(minLength: 0)
+                }
+                .padding(.vertical, 2)
+            }
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
             if let message {
                 Text(message).font(Theme.text(.footnote, .semibold)).foregroundStyle(Theme.pink)
                     .frame(maxWidth: .infinity)
@@ -52,11 +59,17 @@ struct PaywallView: View {
             VStack(spacing: 2) {
                 Text("İstediğin zaman iptal et. Alışkanlık takibi her zaman ücretsiz.")
                     .font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 20) {
                     Button("Ücretsiz devam et", action: onClose)
                     Button("Satın alımı geri yükle", action: restore).disabled(purchases.isWorking)
                 }
                 .font(Theme.text(.label, .semibold)).frame(minHeight: 44)
+                HStack(spacing: 16) {
+                    Link("Kullanım Koşulları", destination: Legal.terms)
+                    Link("Gizlilik", destination: Legal.privacy)
+                }
+                .font(Theme.text(.caption)).foregroundStyle(Theme.onTeal).frame(minHeight: 32)
             }
             .frame(maxWidth: .infinity)
         }
@@ -96,7 +109,7 @@ struct PaywallView: View {
     private func benefit(_ text: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: "checkmark").font(Theme.text(.body, .bold)).foregroundStyle(Theme.pink)
-            Text(text).font(Theme.text(.body))
+            Text(text).font(Theme.text(.body)).fixedSize(horizontal: false, vertical: true)
         }
     }
 

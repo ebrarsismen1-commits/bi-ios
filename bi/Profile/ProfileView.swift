@@ -88,6 +88,10 @@ struct ProfileView: View {
                 .tint(Theme.teal)
                 .padding(.horizontal, 12)
                 .card(padding: 4)
+                Link("Gizlilik politikası", destination: Legal.privacy)
+                    .font(Theme.text(.label, .medium))
+                    .foregroundStyle(Theme.teal)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 Button("Hesabımı ve verilerimi sil", role: .destructive) { confirmsDelete = true }
                     .font(Theme.text(.label, .medium))
                     .foregroundStyle(Theme.fuchsia)
