@@ -37,4 +37,9 @@ enum StoreFactory {
     static func makeCircles() -> CircleBackend? {
         FirebaseSetup.configure() ? FirebaseCircles(functions: FirebaseSetup.functions()) : nil
     }
+
+    /// Meal photos and the chat need the Cloud Functions; without Firebase they are hidden.
+    static func makeAssistant() -> Assistant? {
+        FirebaseSetup.configure() ? FirebaseAssistant(functions: FirebaseSetup.functions()) : nil
+    }
 }

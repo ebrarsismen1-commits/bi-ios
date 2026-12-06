@@ -23,10 +23,21 @@ final class AppModel {
 
     /// The archipelago: neighbors and the shared island.
     let circle: CircleModel
+    /// Meal estimates and the chat; nil when the app runs without Firebase.
+    let assistant: Assistant?
 
-    init(remote: Store?, circles: CircleBackend? = nil) {
+    init(remote: Store?, circles: CircleBackend? = nil, assistant: Assistant? = nil) {
         self.remote = remote
         circle = CircleModel(backend: circles)
+        self.assistant = assistant
+    }
+
+    /// Whether the person agreed that photos and messages go to Gemini to be answered.
+    var assistantAllowed: Bool { state.assistantConsent != nil }
+
+    func allowAssistant() {
+        state.assistantConsent = .now
+        commit()
     }
 
     // MARK: Loading and saving

@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 /// Meals, water and, when the person turned it on, calories for today.
@@ -163,6 +164,16 @@ struct AddMealView: View {
     @State private var selected: Set<Food> = []
     @State private var customName = ""
     @State private var customKcal = ""
+    // A photo or a description, estimated by the assistant.
+    @State private var describe = ""
+    @State private var photo: UIImage?
+    @State private var photoItem: PhotosPickerItem?
+    @State private var showsCamera = false
+    @State private var showsConsent = false
+    @State private var isEstimating = false
+    @State private var estimate: MealEstimate?
+    @State private var picked: Set<Int> = []
+    @State private var estimateError: AssistantError?
 
     private var tracksCalories: Bool { model.state.calorieTracking }
 
@@ -173,7 +184,7 @@ struct AddMealView: View {
     }
 
     private var canSave: Bool {
-        !selected.isEmpty || !customName.trimmingCharacters(in: .whitespaces).isEmpty
+        !selected.isEmpty || !picked.isEmpty || !customName.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     var body: some View {
@@ -185,6 +196,7 @@ struct AddMealView: View {
                             Pill(title: option == .ara ? "Ara" : option.title, isSelected: kind == option) { kind = option }
                         }
                     }
+                    if model.assistant != nil { guess }
                     field("Yemek ara, örn. mercimek çorbası", text: $query)
                     VStack(spacing: 0) {
                         ForEach(foods) { food in
@@ -236,9 +248,134 @@ struct AddMealView: View {
             .background(Theme.ground.ignoresSafeArea())
             .navigationTitle("Öğün ekle")
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showsConsent) { AssistantConsentView(onAllow: runEstimate) }
+            .fullScreenCover(isPresented: $showsCamera) {
+                CameraPicker { image in usePhoto(image) }.ignoresSafeArea()
+            }
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                        usePhoto(image)
+                    }
+                    photoItem = nil
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Kapat") { dismiss() } }
             }
+        }
+    }
+
+    /// "Fotoğrafla ya da anlatarak": the assistant lists the foods, the person picks what to add.
+    private var guess: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Fotoğrafla ya da anlatarak").font(Theme.text(.body, .semibold))
+            HStack(spacing: 8) {
+                if CameraPicker.isAvailable {
+                    Button { showsCamera = true } label: { Label("Fotoğraf çek", systemImage: "camera.fill") }
+                        .buttonStyle(SoftButtonStyle())
+                }
+                PhotosPicker(selection: $photoItem, matching: .images) { Label("Galeriden seç", systemImage: "photo.fill") }
+                    .buttonStyle(SoftButtonStyle())
+            }
+            if let photo {
+                Image(uiImage: photo).resizable().scaledToFill()
+                    .frame(height: 140).frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .accessibilityLabel("Seçtiğin öğün fotoğrafı")
+            }
+            HStack(spacing: 8) {
+                field("Ya da anlat: 1 kase mercimek, yarım ekmek", text: $describe)
+                    .submitLabel(.go)
+                    .onSubmit(estimateTapped)
+                Button(action: estimateTapped) {
+                    Image(systemName: "sparkles").font(Theme.text(.title))
+                        .foregroundStyle(Color.white)
+                        .frame(width: 54, height: 54)
+                        .background(Theme.fuchsia.opacity(canEstimate ? 1 : 0.4), in: RoundedRectangle(cornerRadius: 16))
+                }
+                .buttonStyle(.plain)
+                .disabled(!canEstimate)
+                .accessibilityLabel("Tahmin et")
+            }
+            if isEstimating {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Tabağa bakıyorum…").font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
+                }
+            }
+            if let estimateError {
+                Text(estimateError.message).font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
+            }
+            if let estimate { estimated(estimate) }
+        }
+    }
+
+    private func estimated(_ estimate: MealEstimate) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !estimate.isFood {
+                Text("Burada bi' yiyecek göremedim. Başka bir fotoğraf dene ya da yazarak anlat.")
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.muted).padding(.vertical, 12)
+            }
+            ForEach(Array(estimate.items.enumerated()), id: \.offset) { index, item in
+                Button {
+                    if picked.contains(index) { picked.remove(index) } else { picked.insert(index) }
+                } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.name).font(Theme.text(.body, .semibold))
+                            Text(tracksCalories ? "\(item.portion) · yaklaşık \(item.kcal) kcal" : item.portion)
+                                .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
+                        }
+                        Spacer()
+                        Image(systemName: picked.contains(index) ? "checkmark.circle.fill" : "plus.circle")
+                            .font(Theme.text(.symbolLarge)).foregroundStyle(Theme.teal)
+                    }
+                    .frame(minHeight: 56)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(picked.contains(index) ? .isSelected : [])
+                if index < estimate.items.count - 1 { Divider() }
+            }
+            if !estimate.note.isEmpty {
+                Text(estimate.note).font(Theme.text(.footnote)).foregroundStyle(Theme.muted).padding(.vertical, 8)
+            }
+        }
+        .padding(.horizontal, 12)
+        .card(padding: 4)
+    }
+
+    private var canEstimate: Bool {
+        !isEstimating && (photo != nil || !describe.trimmingCharacters(in: .whitespaces).isEmpty)
+    }
+
+    private func usePhoto(_ image: UIImage) {
+        photo = image
+        estimateTapped()
+    }
+
+    private func estimateTapped() {
+        guard canEstimate else { return }
+        if model.assistantAllowed { runEstimate() } else { showsConsent = true }
+    }
+
+    private func runEstimate() {
+        guard let assistant = model.assistant, canEstimate else { return }
+        let text = describe.trimmingCharacters(in: .whitespaces)
+        let jpeg = photo.flatMap { MealPhoto.jpeg($0) }
+        isEstimating = true
+        estimateError = nil
+        Task {
+            do {
+                let result = try await assistant.estimateMeal(text: text.isEmpty ? nil : String(text.prefix(300)), jpeg: jpeg)
+                estimate = result
+                picked = Set(result.items.indices)
+            } catch {
+                estimateError = error as? AssistantError ?? .offline
+            }
+            isEstimating = false
         }
     }
 
@@ -258,6 +395,7 @@ struct AddMealView: View {
         var meals = Catalog.foods.filter { selected.contains($0) }.map {
             Meal(kind: kind, title: $0.name, kcal: tracksCalories ? $0.kcal : nil)
         }
+        if let estimate { meals += estimate.meals(picked, kind: kind, tracksCalories: tracksCalories) }
         let name = customName.trimmingCharacters(in: .whitespaces)
         if !name.isEmpty {
             let kcal = tracksCalories ? Int(customKcal).flatMap { (0...5000).contains($0) ? $0 : nil } : nil

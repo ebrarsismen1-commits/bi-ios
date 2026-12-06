@@ -2,7 +2,12 @@ import { initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore, Transaction } from "firebase-admin/firestore";
 import * as v1 from "firebase-functions/v1";
 import { HttpsError, onCall, CallableRequest } from "firebase-functions/v2/https";
-import { setGlobalOptions } from "firebase-functions/v2";
+import { setGlobalOptions, logger } from "firebase-functions/v2";
+import { defineSecret } from "firebase-functions/params";
+import {
+  Feature, chatRequest, mealRequest, normalizeConversation, normalizeMealInput, parseMealEstimate, remaining,
+} from "./ai";
+import { GeminiError, generate } from "./gemini";
 import {
   MAX_MEMBERS, interactionId, isKind, istanbulDay, makeCode, normalizeCode, normalizeName,
 } from "./logic";
@@ -114,10 +119,75 @@ export const interact = onCall(async (request) => {
   return { day };
 });
 
+/*
+ * Meal estimates and the chat. The person's photo or words go to Gemini and the answer comes
+ * back; neither is stored. The only trace is a count per day in usage/{uid}, which only this
+ * code reads and writes, so one person cannot run up the bill.
+ */
+const geminiKey = defineSecret("GEMINI_API_KEY");
+const aiOptions = { secrets: [geminiKey], timeoutSeconds: 60, memory: "512MiB" as const };
+
+/** Counts one call against today's allowance, or refuses it. Returns how to give it back. */
+async function reserve(uid: string, feature: Feature): Promise<() => Promise<void>> {
+  const ref = db.doc(`usage/${uid}`);
+  const today = istanbulDay(new Date());
+  await db.runTransaction(async (tx) => {
+    const used = ((await tx.get(ref)).get(feature) as { day?: unknown; count?: unknown } | undefined) ?? {};
+    const left = remaining(feature, used, today);
+    if (left <= 0) throw new HttpsError("resource-exhausted", "That is all for today.");
+    const count = used.day === today && typeof used.count === "number" ? used.count + 1 : 1;
+    tx.set(ref, { [feature]: { day: today, count } }, { merge: true });
+  });
+  // A call Gemini could not answer does not use up the allowance.
+  return async () => {
+    await db.runTransaction(async (tx) => {
+      const used = ((await tx.get(ref)).get(feature) as { day?: unknown; count?: unknown } | undefined) ?? {};
+      if (used.day === today && typeof used.count === "number" && used.count > 0) {
+        tx.set(ref, { [feature]: { day: today, count: used.count - 1 } }, { merge: true });
+      }
+    });
+  };
+}
+
+async function ask(uid: string, feature: Feature, request: Parameters<typeof generate>[1]): Promise<string> {
+  const giveBack = await reserve(uid, feature);
+  try {
+    return await generate(geminiKey.value(), request);
+  } catch (error) {
+    await giveBack().catch(() => undefined);
+    if (error instanceof GeminiError) {
+      // What was sent is never logged, only why it failed.
+      logger.warn(`Gemini ${feature} call failed`, { reason: error.reason, detail: error.message });
+      if (error.reason === "busy") throw new HttpsError("unavailable", "Try again in a moment.");
+      if (error.reason === "blocked") throw new HttpsError("failed-precondition", "No answer for this one.");
+    }
+    throw new HttpsError("internal", "Something went wrong.");
+  }
+}
+
+/** A photo of a plate or a few words about a meal, back as items with approximate calories. */
+export const analyzeMeal = onCall(aiOptions, async (request) => {
+  const uid = caller(request);
+  const input = normalizeMealInput(request.data);
+  if (!input) throw new HttpsError("invalid-argument", "Send a photo or up to 300 characters about the meal.");
+  const estimate = parseMealEstimate(await ask(uid, "meal", mealRequest(input)));
+  if (!estimate) throw new HttpsError("internal", "Something went wrong.");
+  return estimate;
+});
+
+/** The next answer in a conversation the app keeps on the device. */
+export const chat = onCall(aiOptions, async (request) => {
+  const uid = caller(request);
+  const turns = normalizeConversation(request.data);
+  if (!turns) throw new HttpsError("invalid-argument", "Send the conversation, ending with your message.");
+  return { reply: await ask(uid, "chat", chatRequest(turns)) };
+});
+
 /** When an account is deleted, its profile and its place in an archipelago go with it. */
 export const cleanUpDeletedUser = v1.region("europe-west1").auth.user().onDelete(async (user) => {
   await leave(user.uid);
   await db.doc(`profiles/${user.uid}`).delete();
+  await db.doc(`usage/${user.uid}`).delete();
   // Drops, nudges and applause the person sent or received go with them.
   const writer = db.bulkWriter();
   for (const field of ["from", "to"]) {

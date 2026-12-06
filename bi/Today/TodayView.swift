@@ -46,6 +46,10 @@ struct TodayView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    if let assistant = model.assistant {
+                        NavigationLink { ChatView(assistant: assistant) } label: { chatCard }
+                            .buttonStyle(.plain)
+                    }
                     Text("Bugün için bi' seans").font(Theme.text(.body, .semibold))
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                         ForEach(Array(Catalog.sessions.enumerated()), id: \.element.id) { index, item in
@@ -84,6 +88,26 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(Theme.text(.body, .semibold))
             Text(detail).font(Theme.text(.footnote)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .card(padding: 14, radius: 18)
+    }
+
+    private var chatCard: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "bubble.left.and.text.bubble.right.fill")
+                .font(Theme.text(.title))
+                .foregroundStyle(Theme.fuchsia)
+                .frame(width: 48, height: 48)
+                .background(Theme.pinkSoft, in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("bi' ile konuş").font(Theme.text(.body, .semibold))
+                Text("Uyku, stres, beslenme… aklına takılanı sor.")
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(Theme.text(.label, .semibold)).foregroundStyle(Theme.muted)
+                .accessibilityHidden(true)
         }
         .card(padding: 14, radius: 18)
     }

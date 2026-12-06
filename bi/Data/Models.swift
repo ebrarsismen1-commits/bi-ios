@@ -135,6 +135,8 @@ nonisolated struct UserState: Codable, Equatable, Sendable {
     var cycleStart: String?
     var onboarded = false
     var days: [String: DayLog] = [:]
+    /// When the person agreed that meal photos and chat messages are sent to Gemini.
+    var assistantConsent: Date?
     /// When this copy was last changed, so the newer of the device and server copies wins.
     var modified: Date?
 

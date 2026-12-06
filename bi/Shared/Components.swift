@@ -82,6 +82,18 @@ struct Pill: View {
     }
 }
 
+/// A light teal button that fills its share of a row: "Fotoğraf çek", "Galeriden seç".
+struct SoftButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Theme.text(.label, .semibold))
+            .foregroundStyle(Theme.teal)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Theme.tealSoft, in: RoundedRectangle(cornerRadius: 16))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
 /// The step bar at the top of onboarding.
 struct ProgressSegments: View {
     let step: Int

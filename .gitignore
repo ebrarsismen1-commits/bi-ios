@@ -9,3 +9,6 @@ GoogleService-Info.plist
 .env*
 CLAUDE.md
 *-debug.log
+
+# Local Cloud Functions secrets (Gemini key for the emulators)
+.secret.local
