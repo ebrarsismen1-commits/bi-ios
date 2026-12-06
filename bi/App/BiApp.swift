@@ -8,7 +8,6 @@ struct BiApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
-                .preferredColorScheme(.light)
                 .task { await model.load() }
                 .task { await model.purchases.start() }
         }
@@ -24,6 +23,7 @@ struct RootView: View {
         Group {
             if !model.isLoaded {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.ground)
+                    .preferredColorScheme(.light)
             } else if !model.state.onboarded {
                 OnboardingFlow()
             } else {
@@ -33,6 +33,7 @@ struct RootView: View {
                     CircleView().tabItem { Label("Takımada", systemImage: "person.3.fill") }
                     ProfileView().tabItem { Label("Ben", systemImage: "person.fill") }
                 }
+                .preferredColorScheme(.light)
             }
         }
         .tint(Theme.teal)

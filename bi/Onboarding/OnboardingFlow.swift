@@ -30,6 +30,9 @@ struct OnboardingFlow: View {
             }
         }
         .animation(.default, value: step)
+        // The welcome and bi'+ steps are teal from edge to edge: a light status bar reads there.
+        // Every color on them is fixed, so the scheme changes nothing else.
+        .preferredColorScheme(step == 0 || step == 7 ? .dark : .light)
     }
 
     private var setupStep: some View {

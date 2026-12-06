@@ -70,6 +70,8 @@ struct SessionView: View {
         .padding(.bottom, 16)
         .foregroundStyle(Color.white)
         .background(Theme.teal.ignoresSafeArea())
+        // Light status bar on teal; every color here is fixed, so nothing else changes.
+        .preferredColorScheme(.dark)
         .onReceive(timer) { _ in
             guard isRunning else { return }
             if elapsed < session.totalSeconds { elapsed += 1 }
