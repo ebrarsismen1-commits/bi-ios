@@ -2,7 +2,7 @@
   "name": "bi-functions",
   "private": true,
   "main": "lib/src/index.js",
-  "engines": { "node": "20" },
+  "engines": { "node": "22" },
   "scripts": {
     "build": "tsc",
     "test": "npm run build && node --test lib/test/",
