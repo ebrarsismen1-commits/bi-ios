@@ -117,3 +117,18 @@ struct UserStateTests {
         #expect(decoded == state)
     }
 }
+
+struct ReminderTests {
+    @Test func theReminderRepeatsDailyOnTheHour() throws {
+        let trigger = try #require(Reminders.trigger(hour: 21))
+        #expect(trigger.repeats)
+        #expect(trigger.dateComponents.hour == 21)
+        #expect(trigger.dateComponents.minute == 0)
+        #expect(trigger.dateComponents.day == nil)
+    }
+
+    @Test func anHourOutsideTheDayIsRefused() {
+        #expect(Reminders.trigger(hour: 24) == nil)
+        #expect(Reminders.trigger(hour: -1) == nil)
+    }
+}

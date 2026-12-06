@@ -55,7 +55,6 @@ struct ProfileView: View {
                     HStack {
                         Text("Hatırlatma")
                         Spacer()
-                        // The hour is saved; sending the notification is not built yet.
                         Menu {
                             ForEach([8, 9, 13, 18, 21], id: \.self) { hour in
                                 Button(String(format: "%02d.00", hour)) { model.setReminder(hour: hour) }
@@ -67,6 +66,17 @@ struct ProfileView: View {
                         }
                     }
                     .frame(minHeight: 54)
+                    if model.reminders.isDenied, model.state.reminderHour != nil {
+                        // The hour stays saved; iOS only lets the person turn notifications back on.
+                        Button("Bildirimler kapalı. Ayarlar'dan açabilirsin.") {
+                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        }
+                        .font(Theme.text(.footnote, .medium))
+                        .foregroundStyle(Theme.fuchsia)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
                     if model.premium {
                         Divider()
                         Button("Aboneliği yönet") { managesSubscription = true }

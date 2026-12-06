@@ -295,7 +295,7 @@ struct OnboardingFlow: View {
             model.state.calorieTarget = result.kcal
             model.state.weightGoal = weightGoal
         }
-        model.state.reminderHour = reminderHour
+        model.setReminder(hour: reminderHour)
         model.state.onboarded = true
         model.commit()
     }

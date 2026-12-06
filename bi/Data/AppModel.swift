@@ -8,6 +8,8 @@ final class AppModel {
     var isLoaded = false
     /// bi'+ subscriptions through StoreKit.
     let purchases = Purchases()
+    /// The daily reminder notification.
+    let reminders = Reminders()
     /// Whether the wellness island is open: an active bi'+ subscription, as the App Store says.
     var premium: Bool { purchases.isPremium }
 
@@ -26,6 +28,8 @@ final class AppModel {
         let remoteState = try? await remote?.load()
         state = remoteState ?? localState ?? UserState()
         isLoaded = true
+        // Keeps the schedule in step with the saved hour, e.g. after a reinstall. Never prompts.
+        if state.onboarded { await reminders.apply(hour: state.reminderHour, ask: false) }
     }
 
     /// Saves the current state: at once on the device, shortly after to Firebase.
@@ -45,6 +49,7 @@ final class AppModel {
         pendingSave?.cancel()
         try? await local.deleteAll()
         try? await remote?.deleteAll()
+        await reminders.apply(hour: nil, ask: false)
         // A subscription belongs to the Apple Account, so it is not cancelled here.
         state = UserState()
     }
@@ -139,6 +144,7 @@ final class AppModel {
     func setReminder(hour: Int?) {
         state.reminderHour = hour
         commit()
+        Task { await reminders.apply(hour: hour, ask: true) }
     }
 
     var doneToday: Int { state.habits.filter { isDone($0) }.count }
