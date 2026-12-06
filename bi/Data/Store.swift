@@ -1,4 +1,3 @@
-import FirebaseCore
 import Foundation
 
 /// Where a person's state is kept. The app always keeps a local copy and, when Firebase is
@@ -28,11 +27,14 @@ struct LocalStore: Store {
 }
 
 enum StoreFactory {
-    /// The Firebase store when the app bundle holds a `GoogleService-Info.plist`, otherwise nil
-    /// and the app runs on the local copy alone.
+    /// The Firebase store when Firebase is configured (see `FirebaseSetup`), otherwise nil and
+    /// the app runs on the local copy alone.
     static func makeRemote() -> Store? {
-        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return nil }
-        if FirebaseApp.app() == nil { FirebaseApp.configure() }
-        return FirebaseStore()
+        FirebaseSetup.configure() ? FirebaseStore() : nil
+    }
+
+    /// The archipelago needs Firebase; without it the tab says so.
+    static func makeCircles() -> CircleBackend? {
+        FirebaseSetup.configure() ? FirebaseCircles(functions: FirebaseSetup.functions()) : nil
     }
 }

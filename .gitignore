@@ -8,3 +8,4 @@ xcuserdata/
 GoogleService-Info.plist
 .env*
 CLAUDE.md
+*-debug.log

@@ -51,6 +51,13 @@ final class Purchases {
     }
 
     func refresh() async {
+        #if DEBUG
+        // For trying bi'+ screens in the simulator without a purchase. Never in a release build.
+        if ProcessInfo.processInfo.arguments.contains("-unlockBiPlus") {
+            isPremium = true
+            return
+        }
+        #endif
         var active: [Entitlement] = []
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }

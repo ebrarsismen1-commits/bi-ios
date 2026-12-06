@@ -19,8 +19,12 @@ final class AppModel {
     private let remote: Store?
     private var pendingSave: Task<Void, Never>?
 
-    init(remote: Store?) {
+    /// The archipelago: neighbors and the shared island.
+    let circle: CircleModel
+
+    init(remote: Store?, circles: CircleBackend? = nil) {
         self.remote = remote
+        circle = CircleModel(backend: circles)
     }
 
     // MARK: Loading and saving
@@ -30,6 +34,8 @@ final class AppModel {
         let remoteState = try? await remote?.load()
         state = remoteState ?? localState ?? UserState()
         isLoaded = true
+        circle.start(today: todayKey)
+        if state.onboarded { await circle.publish(ProfileCard(state: state, today: todayKey)) }
         // Keeps the schedule in step with the saved hour, e.g. after a reinstall. Never prompts.
         if state.onboarded { await reminders.apply(hour: state.reminderHour, ask: false) }
     }
@@ -38,11 +44,13 @@ final class AppModel {
     func commit() {
         let snapshot = state
         pendingSave?.cancel()
-        pendingSave = Task { [local, remote] in
+        pendingSave = Task { [local, remote, circle] in
             try? await local.save(snapshot)
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled else { return }
             try? await remote?.save(snapshot)
+            // Neighbors see only the nickname and counts, refreshed with every save.
+            if snapshot.onboarded { await circle.publish(ProfileCard(state: snapshot, today: DayKey.today)) }
         }
     }
 

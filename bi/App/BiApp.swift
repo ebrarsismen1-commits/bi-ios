@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct BiApp: App {
-    @State private var model = AppModel(remote: StoreFactory.makeRemote())
+    @State private var model = AppModel(remote: StoreFactory.makeRemote(), circles: StoreFactory.makeCircles())
 
     var body: some Scene {
         WindowGroup {

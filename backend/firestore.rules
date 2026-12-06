@@ -2,17 +2,59 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function membership(uid) { return /databases/$(database)/documents/memberships/$(uid); }
+    // Two people are neighbors when both belong to the same archipelago.
+    function neighbors(uid) {
+      return signedIn()
+        && exists(membership(request.auth.uid))
+        && exists(membership(uid))
+        && get(membership(request.auth.uid)).data.circleId == get(membership(uid)).data.circleId;
+    }
+    function count(value, top) { return value is int && value >= 0 && value <= top; }
+
     // One document per person, readable and writable only by that person.
     match /users/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
+      allow read, delete: if isSelf(uid);
+      allow create, update: if isSelf(uid)
         && request.resource.data.keys().hasOnly(['state', 'nickname', 'updatedAt'])
         && request.resource.data.state is string
         && request.resource.data.state.size() < 500000
         && request.resource.data.nickname is string
         && request.resource.data.nickname.size() <= 24
         && request.resource.data.updatedAt == request.time;
+    }
+
+    // What neighbors see: a nickname and counts, never which habits or anything from a day.
+    match /profiles/{uid} {
+      allow read: if isSelf(uid) || neighbors(uid);
+      allow delete: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['nickname', 'level', 'streak', 'drops', 'done', 'total', 'day', 'updatedAt'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 1
+        && request.resource.data.nickname.size() <= 24
+        && count(request.resource.data.level, 1000)
+        && count(request.resource.data.streak, 100000)
+        && count(request.resource.data.drops, 10000000)
+        && count(request.resource.data.total, 50)
+        && count(request.resource.data.done, request.resource.data.total)
+        && request.resource.data.day is string
+        && request.resource.data.day.size() == 10
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Written only by Cloud Functions (backend/functions).
+    match /memberships/{uid} {
+      allow read: if isSelf(uid);
+    }
+    match /circles/{circleId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+    }
+    match /interactions/{id} {
+      allow read: if signedIn()
+        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
     }
   }
 }
