@@ -25,7 +25,7 @@ struct OnboardingFlow: View {
         Group {
             switch step {
             case 0: WelcomeView { step = 1 }
-            case 7: PaywallView(onClose: finish, onSubscribe: { model.setPremium(true); finish() })
+            case 7: PaywallView(onClose: finish, onUnlocked: finish)
             default: setupStep
             }
         }

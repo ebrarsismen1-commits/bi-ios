@@ -1,12 +1,17 @@
 import SwiftUI
 
-/// The bi'+ offer. Prices are not set yet and no purchase happens: `onSubscribe` only opens
-/// the island on this device. StoreKit goes here before release.
+/// The bi'+ offer: the two plans with their App Store prices, buying one, and restoring.
+/// `onUnlocked` runs once the subscription is active.
 struct PaywallView: View {
     let onClose: () -> Void
-    let onSubscribe: () -> Void
+    let onUnlocked: () -> Void
 
+    @Environment(AppModel.self) private var model
     @State private var yearly = true
+    @State private var message: String?
+
+    private var purchases: Purchases { model.purchases }
+    private var selectedPlan: Purchases.Plan { yearly ? .yearly : .monthly }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -27,16 +32,24 @@ struct PaywallView: View {
                 benefit("Bütün nefes, esneme ve uyku seansları açılır.")
             }
             VStack(spacing: 10) {
-                plan("Yıllık", detail: "Fiyat yakında", badge: "En avantajlı", isSelected: yearly) { yearly = true }
-                plan("Aylık", detail: "Fiyat yakında", badge: nil, isSelected: !yearly) { yearly = false }
+                plan("Yıllık", detail: price(.yearly, per: "yıl"), badge: "En avantajlı", isSelected: yearly) { yearly = true }
+                plan("Aylık", detail: price(.monthly, per: "ay"), badge: nil, isSelected: !yearly) { yearly = false }
             }
             Spacer(minLength: 0)
-            PrimaryButton(title: "bi'+ ile adamı aç", kind: .pink, action: onSubscribe)
+            if let message {
+                Text(message).font(Theme.text(.footnote, .semibold)).foregroundStyle(Theme.pink)
+                    .frame(maxWidth: .infinity)
+            }
+            PrimaryButton(title: purchases.isWorking ? "Bekleniyor…" : "bi'+ ile adamı aç", kind: .pink,
+                          isEnabled: purchases.products[selectedPlan] != nil && !purchases.isWorking, action: buy)
             VStack(spacing: 2) {
                 Text("İstediğin zaman iptal et. Alışkanlık takibi her zaman ücretsiz.")
                     .font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal).multilineTextAlignment(.center)
-                Button("Ücretsiz devam et", action: onClose)
-                    .font(Theme.text(.label, .semibold)).frame(minHeight: 44)
+                HStack(spacing: 20) {
+                    Button("Ücretsiz devam et", action: onClose)
+                    Button("Satın alımı geri yükle", action: restore).disabled(purchases.isWorking)
+                }
+                .font(Theme.text(.label, .semibold)).frame(minHeight: 44)
             }
             .frame(maxWidth: .infinity)
         }
@@ -46,6 +59,32 @@ struct PaywallView: View {
         .foregroundStyle(Color.white)
         .tint(Color.white)
         .background(Theme.teal.ignoresSafeArea())
+        .task { if purchases.products.isEmpty { await purchases.loadProducts() } }
+    }
+
+    /// "₺899,99 / yıl" once the App Store has answered; until then the plan has no price.
+    private func price(_ plan: Purchases.Plan, per period: String) -> String {
+        purchases.products[plan].map { "\($0.displayPrice) / \(period)" } ?? "Fiyat yükleniyor"
+    }
+
+    private func buy() {
+        message = nil
+        Task {
+            switch await purchases.purchase(selectedPlan) {
+            case .purchased: onUnlocked()
+            case .pending: message = "Satın alma onay bekliyor. Onaylanınca adan açılır."
+            case .cancelled: break
+            case .failed: message = "Satın alma tamamlanamadı. Tekrar dener misin?"
+            }
+        }
+    }
+
+    private func restore() {
+        message = nil
+        Task {
+            await purchases.restore()
+            if purchases.isPremium { onUnlocked() } else { message = "Bu Apple Hesabında bi'+ üyeliği bulunamadı." }
+        }
     }
 
     private func benefit(_ text: String) -> some View {

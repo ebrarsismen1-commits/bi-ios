@@ -6,9 +6,10 @@ import Observation
 final class AppModel {
     var state = UserState()
     var isLoaded = false
-    /// Whether the wellness island is open. There is no purchase flow yet: the paywall button
-    /// flips this on the device. StoreKit has to replace it before release.
-    private(set) var premium = UserDefaults.standard.bool(forKey: "bi.debugPremium")
+    /// bi'+ subscriptions through StoreKit.
+    let purchases = Purchases()
+    /// Whether the wellness island is open: an active bi'+ subscription, as the App Store says.
+    var premium: Bool { purchases.isPremium }
 
     private let local = LocalStore()
     private let remote: Store?
@@ -39,17 +40,12 @@ final class AppModel {
         }
     }
 
-    func setPremium(_ value: Bool) {
-        premium = value
-        UserDefaults.standard.set(value, forKey: "bi.debugPremium")
-    }
-
     /// Removes the person's data here and in Firebase, then starts over at onboarding.
     func deleteEverything() async {
         pendingSave?.cancel()
         try? await local.deleteAll()
         try? await remote?.deleteAll()
-        setPremium(false)
+        // A subscription belongs to the Apple Account, so it is not cancelled here.
         state = UserState()
     }
 

@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 /// The "Ben" tab: the week at a glance, settings, and deleting one's data.
@@ -7,6 +8,7 @@ struct ProfileView: View {
     @State private var confirmsDelete = false
     @State private var showsRename = false
     @State private var newNickname = ""
+    @State private var managesSubscription = false
 
     var body: some View {
         @Bindable var model = model
@@ -67,7 +69,8 @@ struct ProfileView: View {
                     .frame(minHeight: 54)
                     if model.premium {
                         Divider()
-                        Button("bi'+ üyeliğini kapat (deneme)") { model.setPremium(false) }
+                        Button("Aboneliği yönet") { managesSubscription = true }
+                            .foregroundStyle(Theme.teal)
                             .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
                     }
                 }
@@ -88,10 +91,11 @@ struct ProfileView: View {
         .onChange(of: model.state.calorieTracking) { model.commit() }
         .onChange(of: model.state.cycleTracking) { model.commit() }
         .sheet(isPresented: $showsPaywall) {
-            PaywallView(onClose: { showsPaywall = false }, onSubscribe: {
-                model.setPremium(true)
-                showsPaywall = false
-            })
+            PaywallView(onClose: { showsPaywall = false }, onUnlocked: { showsPaywall = false })
+        }
+        .manageSubscriptionsSheet(isPresented: $managesSubscription)
+        .onChange(of: managesSubscription) { _, open in
+            if !open { Task { await model.purchases.refresh() } }
         }
         .alert("Takma adın", isPresented: $showsRename) {
             TextField("Takma ad", text: $newNickname)

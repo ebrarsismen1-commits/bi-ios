@@ -10,6 +10,7 @@ struct BiApp: App {
                 .environment(model)
                 .preferredColorScheme(.light)
                 .task { await model.load() }
+                .task { await model.purchases.start() }
         }
     }
 }

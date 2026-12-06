@@ -67,10 +67,7 @@ struct CircleView: View {
             .navigationDestination(for: Neighbor.self) { VisitView(neighbor: $0) }
         }
         .sheet(isPresented: $showsPaywall) {
-            PaywallView(onClose: { showsPaywall = false }, onSubscribe: {
-                model.setPremium(true)
-                showsPaywall = false
-            })
+            PaywallView(onClose: { showsPaywall = false }, onUnlocked: { showsPaywall = false })
         }
     }
 

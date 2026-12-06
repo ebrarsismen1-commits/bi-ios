@@ -46,10 +46,7 @@ struct AdaView: View {
         .foregroundStyle(Theme.ink)
         .background(Theme.ground.ignoresSafeArea())
         .sheet(isPresented: $showsPaywall) {
-            PaywallView(onClose: { showsPaywall = false }, onSubscribe: {
-                model.setPremium(true)
-                showsPaywall = false
-            })
+            PaywallView(onClose: { showsPaywall = false }, onUnlocked: { showsPaywall = false })
         }
         .alert("Yeni alışkanlık", isPresented: $showsAddHabit) {
             TextField("örn. 10 sayfa oku", text: $newHabit)

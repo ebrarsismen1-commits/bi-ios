@@ -69,10 +69,7 @@ struct TodayView: View {
         .onDisappear(perform: saveNote)
         .fullScreenCover(item: $session) { SessionView(session: $0) }
         .sheet(isPresented: $showsPaywall) {
-            PaywallView(onClose: { showsPaywall = false }, onSubscribe: {
-                model.setPremium(true)
-                showsPaywall = false
-            })
+            PaywallView(onClose: { showsPaywall = false }, onUnlocked: { showsPaywall = false })
         }
     }
 
