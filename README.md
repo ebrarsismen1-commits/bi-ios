@@ -10,6 +10,7 @@ This branch is a rebuild from the new design. It replaces the earlier app and ba
 - Adam: today's habits, streak, and the island (locked without bi'+)
 - Bugün: mood, journal, a cycle day counter, guided breathing and stretching sessions
 - Beslenme: meals, water, optional calories with a self-set goal (1200 kcal or more)
+- Onboarding can estimate that goal from age, height, weight, activity and aim; the three numbers are not stored
 - Hareket: workouts with a rough calorie estimate and the last seven days
 - Takımada: the shared island and visiting neighbors, on sample data
 - Ben: the last seven days, sharing, settings, renaming, deleting all data
@@ -22,6 +23,10 @@ This branch is a rebuild from the new design. It replaces the earlier app and ba
 - Reminders: the hour is saved, no notification is scheduled
 - Steps: shown as "–" until HealthKit is connected
 - Not started: Turkish/English localization, island artwork, the display font
+
+Nothing on this branch has been compiled yet. The first job is to build it in Xcode and fix what the compiler reports.
+
+Design canvas: https://claude.ai/artifact/54mkdviwp4TfpC3UT94Y6g
 
 ## Run it
 
