@@ -9,8 +9,7 @@ struct FitnessView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
-                    // Steps come from the Health app, which is not connected yet.
-                    stat("Adım", "–", "Sağlık bağlı değil")
+                    stepsStat
                     stat("Aktif süre", "\(model.today.activeMinutes) dk", "bugün")
                     stat("Yakılan", "\(model.today.kcalBurned)", "kcal, tahmini")
                 }
@@ -25,6 +24,24 @@ struct FitnessView: View {
         .background(Theme.ground.ignoresSafeArea())
         .navigationTitle("Hareket")
         .sheet(isPresented: $showsAdd) { AddWorkoutView() }
+        .task { await model.steps.refresh() }
+    }
+
+    /// Steps from Health. Until the person connects it, tapping the card asks.
+    @ViewBuilder private var stepsStat: some View {
+        let steps = model.steps
+        switch steps.access {
+        case .unavailable:
+            stat("Adım", "–", "Sağlık yok")
+        case .notAsked:
+            Button { Task { await steps.connect() } } label: {
+                stat("Adım", "–", "Sağlık'a bağla")
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Sağlık'tan adım sayını okumak için izin ister")
+        case .asked:
+            stat("Adım", steps.today.map(StepCounter.format) ?? "–", "Sağlık'tan")
+        }
     }
 
     private func stat(_ label: String, _ value: String, _ note: String) -> some View {

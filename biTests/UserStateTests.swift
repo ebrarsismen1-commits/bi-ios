@@ -132,3 +132,20 @@ struct ReminderTests {
         #expect(Reminders.trigger(hour: -1) == nil)
     }
 }
+
+struct StepCounterTests {
+    @Test func todayStartsAtLocalMidnight() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        let now = Date(timeIntervalSince1970: 1_796_570_000) // 6 Dec 2026, 17:33 in Istanbul
+        let range = StepCounter.todayRange(now: now, calendar: calendar)
+        #expect(range.end == now)
+        #expect(calendar.component(.hour, from: range.start) == 0)
+        #expect(calendar.isDate(range.start, inSameDayAs: now))
+    }
+
+    @Test func stepsAreGroupedTheTurkishWay() {
+        #expect(StepCounter.format(8432) == "8.432")
+        #expect(StepCounter.format(950) == "950")
+    }
+}

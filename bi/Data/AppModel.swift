@@ -10,6 +10,8 @@ final class AppModel {
     let purchases = Purchases()
     /// The daily reminder notification.
     let reminders = Reminders()
+    /// Today's steps from the Health app.
+    let steps = StepCounter()
     /// Whether the wellness island is open: an active bi'+ subscription, as the App Store says.
     var premium: Bool { purchases.isPremium }
 
