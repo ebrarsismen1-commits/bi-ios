@@ -25,19 +25,19 @@ struct ProfileView: View {
                         } label: {
                             HStack(spacing: 6) {
                                 Text(model.state.nickname).font(Theme.display(26))
-                                Image(systemName: "pencil").font(.system(size: 14, weight: .semibold))
+                                Image(systemName: "pencil").font(Theme.text(.label, .semibold))
                                     .foregroundStyle(Theme.muted)
                             }
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint("Takma adını değiştir")
                         Text("\(model.streak) gün seri · \(model.state.drops) damla")
-                            .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                            .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     if !model.premium {
                         Button { showsPaywall = true } label: {
-                            Text("bi'+").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.white)
+                            Text("bi'+").font(Theme.text(.label, .semibold)).foregroundStyle(Color.white)
                                 .padding(.horizontal, 14).frame(height: 44)
                                 .background(Theme.fuchsia, in: Capsule())
                         }
@@ -71,12 +71,12 @@ struct ProfileView: View {
                             .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
                     }
                 }
-                .font(.system(size: 15, weight: .semibold))
+                .font(Theme.text(.body, .semibold))
                 .tint(Theme.teal)
                 .padding(.horizontal, 12)
                 .card(padding: 4)
                 Button("Hesabımı ve verilerimi sil", role: .destructive) { confirmsDelete = true }
-                    .font(.system(size: 14, weight: .medium))
+                    .font(Theme.text(.label, .medium))
                     .foregroundStyle(Theme.fuchsia)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
@@ -115,14 +115,14 @@ struct ProfileView: View {
             moods.filter { $0 == first }.count < moods.filter { $0 == second }.count
         }
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Son 7 gün").font(.system(size: 15, weight: .semibold))
+            Text("Son 7 gün").font(Theme.text(.body, .semibold))
             HStack(spacing: 8) {
                 stat("\(active) / 7", "aktif gün")
                 stat("\(total)", "bi' şey")
                 stat(moods.isEmpty ? "–" : (common?.title ?? "–"), "en sık ruh hali")
             }
             ShareLink(item: "bi' ile bu hafta \(active) gün aktiftim ve \(total) bi' şey yaptım.") {
-                Text("Haftamı paylaş").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.teal)
+                Text("Haftamı paylaş").font(Theme.text(.label, .semibold)).foregroundStyle(Theme.teal)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .overlay(Capsule().stroke(Theme.teal, lineWidth: 1.5))
             }
@@ -133,7 +133,7 @@ struct ProfileView: View {
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
             Text(value).font(Theme.display(20))
-            Text(label).font(.system(size: 12)).foregroundStyle(Theme.muted)
+            Text(label).font(Theme.text(.caption)).foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)

@@ -29,9 +29,9 @@ struct FitnessView: View {
 
     private func stat(_ label: String, _ value: String, _ note: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.muted)
+            Text(label).font(Theme.text(.caption, .medium)).foregroundStyle(Theme.muted)
             Text(value).font(Theme.display(22)).minimumScaleFactor(0.7).lineLimit(1)
-            Text(note).font(.system(size: 12)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
+            Text(note).font(Theme.text(.caption)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
         }
         .card(padding: 12, radius: 18)
     }
@@ -43,9 +43,9 @@ struct FitnessView: View {
         let active = minutes.filter { $0 > 0 }.count
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Son 7 gün").font(.system(size: 15, weight: .semibold))
+                Text("Son 7 gün").font(Theme.text(.body, .semibold))
                 Spacer()
-                Text("\(active) hareketli gün").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                Text("\(active) hareketli gün").font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
             }
             HStack(alignment: .bottom, spacing: 4) {
                 ForEach(minutes.indices, id: \.self) { index in
@@ -66,19 +66,19 @@ struct FitnessView: View {
         VStack(alignment: .leading, spacing: 0) {
             if model.today.workouts.isEmpty {
                 Text("Bugün henüz antrenman eklemedin.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.muted).frame(minHeight: 56)
+                    .font(Theme.text(.label)).foregroundStyle(Theme.muted).frame(minHeight: 56)
             }
             ForEach(model.today.workouts) { workout in
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(workout.kind.title).font(.system(size: 15, weight: .semibold))
+                        Text(workout.kind.title).font(Theme.text(.body, .semibold))
                         Text("\(workout.minutes) dakika · \(workout.tempo.title.lowercased()) tempo")
-                            .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                            .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     }
                     Spacer()
-                    Text("\(workout.kcal) kcal").font(.system(size: 15, weight: .semibold))
+                    Text("\(workout.kcal) kcal").font(Theme.text(.body, .semibold))
                     Button { model.removeWorkout(workout) } label: {
-                        Image(systemName: "xmark.circle.fill").font(.system(size: 20))
+                        Image(systemName: "xmark.circle.fill").font(Theme.text(.title))
                             .foregroundStyle(Theme.line).frame(width: 36, height: 44)
                     }
                     .accessibilityLabel("\(workout.kind.title) sil")
@@ -108,12 +108,12 @@ struct AddWorkoutView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Ne yaptın?").font(.system(size: 15, weight: .semibold))
+                    Text("Ne yaptın?").font(Theme.text(.body, .semibold))
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                         ForEach(WorkoutKind.allCases) { option in
                             Button { kind = option } label: {
                                 Text(option.title)
-                                    .font(.system(size: 15, weight: kind == option ? .semibold : .medium))
+                                    .font(Theme.text(.body, kind == option ? .semibold : .medium))
                                     .frame(maxWidth: .infinity, minHeight: 68)
                                     .background(kind == option ? Theme.tealSoft : Color.white,
                                                 in: RoundedRectangle(cornerRadius: 18))
@@ -124,13 +124,13 @@ struct AddWorkoutView: View {
                             .accessibilityAddTraits(kind == option ? .isSelected : [])
                         }
                     }
-                    Text("Ne kadar sürdü?").font(.system(size: 15, weight: .semibold))
+                    Text("Ne kadar sürdü?").font(Theme.text(.body, .semibold))
                     HStack(spacing: 8) {
                         ForEach(durations, id: \.self) { value in
                             Pill(title: "\(value) dk", isSelected: minutes == value) { minutes = value }
                         }
                     }
-                    Text("Tempo").font(.system(size: 15, weight: .semibold))
+                    Text("Tempo").font(Theme.text(.body, .semibold))
                     HStack(spacing: 8) {
                         ForEach(Tempo.allCases) { option in
                             Pill(title: option.title, isSelected: tempo == option) { tempo = option }
@@ -138,9 +138,9 @@ struct AddWorkoutView: View {
                     }
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Tahmini \(estimate) kcal").font(.system(size: 15, weight: .semibold))
+                            Text("Tahmini \(estimate) kcal").font(Theme.text(.body, .semibold))
                             Text("Türe, süreye ve tempoya göre kaba bir tahmin.")
-                                .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                                .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                     }

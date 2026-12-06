@@ -19,7 +19,7 @@ struct NutritionView: View {
                 PrimaryButton(title: "Öğün ekle", kind: .fuchsia) { showsAdd = true }
                 if tracksCalories {
                     Text("Kalori değerleri yaklaşık tahminlerdir.")
-                        .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                        .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -57,19 +57,19 @@ struct NutritionView: View {
                     .rotationEffect(.degrees(-90))
                 VStack(spacing: 2) {
                     Text("\(eaten)").font(Theme.display(22))
-                    Text(target.map { "/ \($0) kcal" } ?? "kcal").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                    Text(target.map { "/ \($0) kcal" } ?? "kcal").font(Theme.text(.caption)).foregroundStyle(Theme.muted)
                 }
             }
             .frame(width: 104, height: 104)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(target.map { "\(eaten) / \($0) kilokalori" } ?? "\(eaten) kilokalori")
             VStack(alignment: .leading, spacing: 8) {
-                Text("Yakılan \(model.today.kcalBurned) kcal").font(.system(size: 15, weight: .semibold))
+                Text("Yakılan \(model.today.kcalBurned) kcal").font(Theme.text(.body, .semibold))
                 Button(target == nil ? "Hedef belirle" : "Hedefi değiştir") {
                     targetText = target.map { "\($0)" } ?? ""
                     showsTarget = true
                 }
-                .font(.system(size: 14, weight: .semibold))
+                .font(Theme.text(.label, .semibold))
                 .foregroundStyle(Theme.teal)
                 .frame(minHeight: 44)
             }
@@ -83,22 +83,22 @@ struct NutritionView: View {
                 let items = model.today.meals.filter { $0.kind == kind }
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text(kind.title).font(.system(size: 15, weight: .semibold))
+                        Text(kind.title).font(Theme.text(.body, .semibold))
                         Spacer()
                         if tracksCalories, !items.isEmpty {
                             Text("\(items.reduce(0) { $0 + ($1.kcal ?? 0) }) kcal")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(Theme.text(.body, .semibold))
                         }
                     }
                     if items.isEmpty {
-                        Text("Henüz eklenmedi").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                        Text("Henüz eklenmedi").font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     }
                     ForEach(items) { meal in
                         HStack {
-                            Text(meal.title).font(.system(size: 14))
+                            Text(meal.title).font(Theme.text(.label))
                             Spacer()
                             Button { model.removeMeal(meal) } label: {
-                                Image(systemName: "xmark.circle.fill").font(.system(size: 20))
+                                Image(systemName: "xmark.circle.fill").font(Theme.text(.title))
                                     .foregroundStyle(Theme.line).frame(width: 44, height: 36)
                             }
                             .accessibilityLabel("\(meal.title) sil")
@@ -115,15 +115,15 @@ struct NutritionView: View {
 
     private var water: some View {
         HStack {
-            Text("Su").font(.system(size: 15, weight: .semibold))
+            Text("Su").font(Theme.text(.body, .semibold))
             Spacer()
             Button { model.setWater(model.today.water - 1) } label: {
-                Image(systemName: "minus.circle.fill").font(.system(size: 26)).frame(width: 44, height: 44)
+                Image(systemName: "minus.circle.fill").font(Theme.text(.symbolXL)).frame(width: 44, height: 44)
             }
             .accessibilityLabel("Bir bardak azalt")
-            Text("\(model.today.water) / 8 bardak").font(.system(size: 14)).frame(minWidth: 96)
+            Text("\(model.today.water) / 8 bardak").font(Theme.text(.label)).frame(minWidth: 96)
             Button { model.setWater(model.today.water + 1) } label: {
-                Image(systemName: "plus.circle.fill").font(.system(size: 26)).frame(width: 44, height: 44)
+                Image(systemName: "plus.circle.fill").font(Theme.text(.symbolXL)).frame(width: 44, height: 44)
             }
             .accessibilityLabel("Bir bardak ekle")
         }
@@ -172,13 +172,13 @@ struct AddMealView: View {
                             Button { toggle(food) } label: {
                                 HStack(spacing: 12) {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(food.name).font(.system(size: 15, weight: .semibold))
+                                        Text(food.name).font(Theme.text(.body, .semibold))
                                         Text(tracksCalories ? "\(food.portion) · \(food.kcal) kcal" : food.portion)
-                                            .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                                            .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                                     }
                                     Spacer()
                                     Image(systemName: selected.contains(food) ? "checkmark.circle.fill" : "plus.circle")
-                                        .font(.system(size: 24)).foregroundStyle(Theme.teal)
+                                        .font(Theme.text(.symbolLarge)).foregroundStyle(Theme.teal)
                                 }
                                 .frame(minHeight: 56)
                                 .contentShape(Rectangle())
@@ -189,12 +189,12 @@ struct AddMealView: View {
                         }
                         if foods.isEmpty {
                             Text("Sonuç yok. Aşağıdan kendin yazabilirsin.")
-                                .font(.system(size: 13)).foregroundStyle(Theme.muted).frame(minHeight: 56)
+                                .font(Theme.text(.footnote)).foregroundStyle(Theme.muted).frame(minHeight: 56)
                         }
                     }
                     .padding(.horizontal, 12)
                     .card(padding: 4)
-                    Text("Listede yoksa").font(.system(size: 15, weight: .semibold))
+                    Text("Listede yoksa").font(Theme.text(.body, .semibold))
                     field("Ne yedin?", text: $customName)
                     if tracksCalories {
                         field("Kalori (isteğe bağlı)", text: $customKcal).keyboardType(.numberPad)

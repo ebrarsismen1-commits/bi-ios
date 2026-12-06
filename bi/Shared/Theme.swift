@@ -28,6 +28,17 @@ enum Theme {
     static func display(_ size: CGFloat) -> Font {
         .system(size: size, weight: .bold, design: .rounded)
     }
+
+    /// Every text and symbol size the screens use, smallest first.
+    enum TextSize: CGFloat {
+        case caption = 12, footnote = 13, label = 14, body = 15, callout = 16, headline = 17
+        case title = 20, symbol = 22, symbolLarge = 24, symbolXL = 26
+    }
+
+    /// Body text and SF Symbols. Views take their size from here, never a number.
+    static func text(_ size: TextSize, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: size.rawValue, weight: weight)
+    }
 }
 
 nonisolated extension Color {

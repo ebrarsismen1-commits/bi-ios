@@ -34,11 +34,11 @@ struct SessionView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(session.title).font(Theme.display(26))
-                    Text(session.subtitle).font(.system(size: 13)).foregroundStyle(Theme.onTeal)
+                    Text(session.subtitle).font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal)
                 }
                 Spacer()
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 15, weight: .bold))
+                    Image(systemName: "xmark").font(Theme.text(.body, .bold))
                         .frame(width: 44, height: 44).background(Theme.tealDark, in: Circle())
                 }
                 .accessibilityLabel("Kapat")
@@ -56,7 +56,7 @@ struct SessionView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Kalan süre \(remaining)")
             Text(isFinished ? "Bitti. Kendine iyi baktın." : (current?.step.text ?? ""))
-                .font(.system(size: 20, weight: .semibold))
+                .font(Theme.text(.title, .semibold))
                 .multilineTextAlignment(.center)
                 .frame(minHeight: 56)
             Spacer(minLength: 0)

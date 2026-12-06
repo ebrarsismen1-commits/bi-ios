@@ -14,7 +14,7 @@ struct PaywallView: View {
                 Text("bi'+").font(Theme.display(32)).foregroundStyle(Theme.pink)
                 Spacer()
                 Button(action: onClose) {
-                    Image(systemName: "xmark").font(.system(size: 15, weight: .bold))
+                    Image(systemName: "xmark").font(Theme.text(.body, .bold))
                         .frame(width: 44, height: 44).background(Theme.tealDark, in: Circle())
                 }
                 .accessibilityLabel("Kapat")
@@ -34,9 +34,9 @@ struct PaywallView: View {
             PrimaryButton(title: "bi'+ ile adamı aç", kind: .pink, action: onSubscribe)
             VStack(spacing: 2) {
                 Text("İstediğin zaman iptal et. Alışkanlık takibi her zaman ücretsiz.")
-                    .font(.system(size: 13)).foregroundStyle(Theme.onTeal).multilineTextAlignment(.center)
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal).multilineTextAlignment(.center)
                 Button("Ücretsiz devam et", action: onClose)
-                    .font(.system(size: 14, weight: .semibold)).frame(minHeight: 44)
+                    .font(Theme.text(.label, .semibold)).frame(minHeight: 44)
             }
             .frame(maxWidth: .infinity)
         }
@@ -50,8 +50,8 @@ struct PaywallView: View {
 
     private func benefit(_ text: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.pink)
-            Text(text).font(.system(size: 15))
+            Image(systemName: "checkmark").font(Theme.text(.body, .bold)).foregroundStyle(Theme.pink)
+            Text(text).font(Theme.text(.body))
         }
     }
 
@@ -60,12 +60,12 @@ struct PaywallView: View {
         Button(action: action) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 16, weight: .semibold))
-                    Text(detail).font(.system(size: 13)).foregroundStyle(Theme.onTeal)
+                    Text(title).font(Theme.text(.callout, .semibold))
+                    Text(detail).font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal)
                 }
                 Spacer()
                 if let badge {
-                    Text(badge).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.ink)
+                    Text(badge).font(Theme.text(.caption, .semibold)).foregroundStyle(Theme.ink)
                         .padding(.horizontal, 10).frame(height: 26).background(Theme.pink, in: Capsule())
                 }
             }

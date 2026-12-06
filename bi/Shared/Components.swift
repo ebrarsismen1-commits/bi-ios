@@ -20,7 +20,7 @@ struct PrimaryButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 17, weight: .semibold))
+                .font(Theme.text(.headline, .semibold))
                 .foregroundStyle(kind == .pink ? Theme.ink : Color.white)
                 .frame(maxWidth: .infinity, minHeight: 58)
                 .background(fill.opacity(isEnabled ? 1 : 0.4), in: Capsule())
@@ -41,14 +41,14 @@ struct OptionRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 15, weight: .semibold))
+                    Text(title).font(Theme.text(.body, .semibold))
                     if let subtitle {
-                        Text(subtitle).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                        Text(subtitle).font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22))
+                    .font(Theme.text(.symbol))
                     .foregroundStyle(isSelected ? Theme.teal : Theme.line)
             }
             .foregroundStyle(Theme.ink)
@@ -71,7 +71,7 @@ struct Pill: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 14, weight: isSelected ? .semibold : .medium))
+                .font(Theme.text(.label, isSelected ? .semibold : .medium))
                 .foregroundStyle(isSelected ? Color.white : Theme.ink)
                 .frame(maxWidth: .infinity, minHeight: 46)
                 .background(isSelected ? Theme.teal : Color.white, in: Capsule())
@@ -94,7 +94,7 @@ struct ProgressSegments: View {
                     Capsule().fill(index < step ? Theme.teal : Theme.line).frame(height: 6)
                 }
             }
-            Text("\(step) / \(total)").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.muted)
+            Text("\(step) / \(total)").font(Theme.text(.footnote, .medium)).foregroundStyle(Theme.muted)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Adım \(step) / \(total)")

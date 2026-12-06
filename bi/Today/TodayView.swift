@@ -15,7 +15,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "tr_TR"))))
-                            .font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.muted)
+                            .font(Theme.text(.label, .medium)).foregroundStyle(Theme.muted)
                         Text("Bugün nasılsın?").font(Theme.display(30))
                     }
                     HStack(spacing: 6) {
@@ -28,7 +28,7 @@ struct TodayView: View {
                         }
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Günlük").font(.system(size: 15, weight: .semibold))
+                        Text("Günlük").font(Theme.text(.body, .semibold))
                         TextField("Bugünden bi' cümle yaz…", text: $note, axis: .vertical)
                             .lineLimit(3...6)
                             .focused($noteFocused)
@@ -46,7 +46,7 @@ struct TodayView: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    Text("Bugün için bi' seans").font(.system(size: 15, weight: .semibold))
+                    Text("Bugün için bi' seans").font(Theme.text(.body, .semibold))
                     HStack(spacing: 10) {
                         ForEach(Array(Catalog.sessions.enumerated()), id: \.element.id) { index, item in
                             sessionCard(item, isFree: index == 0)
@@ -83,8 +83,8 @@ struct TodayView: View {
 
     private func shortcut(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.system(size: 15, weight: .semibold))
-            Text(detail).font(.system(size: 13)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
+            Text(title).font(Theme.text(.body, .semibold))
+            Text(detail).font(Theme.text(.footnote)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
         }
         .card(padding: 14, radius: 18)
     }
@@ -98,13 +98,13 @@ struct TodayView: View {
                 .frame(width: 64, height: 64)
                 .overlay(Circle().stroke(Theme.pinkSoft, lineWidth: 6))
             VStack(alignment: .leading, spacing: 2) {
-                Text(day.map { "Döngünün \($0). günü" } ?? "Döngü takibi").font(.system(size: 15, weight: .semibold))
+                Text(day.map { "Döngünün \($0). günü" } ?? "Döngü takibi").font(Theme.text(.body, .semibold))
                 Text("Reglin başladığı gün işaretle; günleri biz sayarız.")
-                    .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 0)
             Button { model.startCycleToday() } label: {
-                Image(systemName: "plus").font(.system(size: 17, weight: .bold))
+                Image(systemName: "plus").font(Theme.text(.headline, .bold))
                     .frame(width: 44, height: 44).background(Theme.pinkSoft, in: Circle())
             }
             .buttonStyle(.plain)
@@ -120,13 +120,13 @@ struct TodayView: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Image(systemName: locked ? "lock.fill" : "play.fill")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(Theme.text(.body, .bold))
                     .foregroundStyle(isFree ? Theme.ink : Theme.fuchsia)
                     .frame(width: 36, height: 36)
                     .background(isFree ? Theme.pink : Color.white, in: Circle())
                 Spacer(minLength: 12)
-                Text(item.title).font(.system(size: 16, weight: .semibold))
-                Text(locked ? "bi'+ ile açılır" : item.subtitle).font(.system(size: 13)).opacity(0.9)
+                Text(item.title).font(Theme.text(.callout, .semibold))
+                Text(locked ? "bi'+ ile açılır" : item.subtitle).font(Theme.text(.footnote)).opacity(0.9)
             }
             .foregroundStyle(Color.white)
             .padding(16)

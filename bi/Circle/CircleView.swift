@@ -41,19 +41,19 @@ struct CircleView: View {
                         Text("Takımadan").font(Theme.display(30))
                         Spacer()
                         ShareLink(item: "bi' ile wellness adamı büyütüyorum. Takımadama katıl!") {
-                            Text("Davet et").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.teal)
+                            Text("Davet et").font(Theme.text(.label, .semibold)).foregroundStyle(Theme.teal)
                                 .padding(.horizontal, 16).frame(height: 44)
                                 .overlay(Capsule().stroke(Theme.teal, lineWidth: 1.5))
                         }
                     }
                     if model.premium {
                         shared
-                        Text("Komşu adalar").font(.system(size: 15, weight: .semibold))
+                        Text("Komşu adalar").font(Theme.text(.body, .semibold))
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
                             ForEach(neighbors) { neighbor in tile(neighbor) }
                         }
                         Text("Örnek veriler. Gerçek arkadaşlar, bağlantı kurulunca burada görünecek.")
-                            .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                            .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     } else {
                         locked
                     }
@@ -79,9 +79,9 @@ struct CircleView: View {
             HStack(spacing: 14) {
                 IslandView(items: 2, height: 64, showsSky: false).frame(width: 84)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("ORTAK ADA").font(.system(size: 13, weight: .semibold))
+                    Text("ORTAK ADA").font(Theme.text(.footnote, .semibold))
                     Text(SampleCircle.name).font(Theme.display(22))
-                    Text("\(neighbors.count + 1) kişi").font(.system(size: 13)).foregroundStyle(Theme.onTeal)
+                    Text("\(neighbors.count + 1) kişi").font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal)
                 }
             }
             HStack(spacing: 6) {
@@ -89,7 +89,7 @@ struct CircleView: View {
                     Capsule().fill(index < activeCount ? Theme.pink : Theme.tealDark).frame(height: 8)
                 }
             }
-            Text("Bugün \(activeCount) / \(neighbors.count + 1) kişi adasını suladı.").font(.system(size: 14))
+            Text("Bugün \(activeCount) / \(neighbors.count + 1) kişi adasını suladı.").font(Theme.text(.label))
         }
         .foregroundStyle(Color.white)
         .padding(18)
@@ -102,14 +102,14 @@ struct CircleView: View {
             IslandView(items: neighbor.done, height: 56, showsSky: false).frame(width: 80)
                 .saturation(neighbor.done == 0 ? 0.2 : 1)
             VStack(alignment: .leading, spacing: 2) {
-                Text(neighbor.nickname).font(.system(size: 15, weight: .semibold))
+                Text(neighbor.nickname).font(Theme.text(.body, .semibold))
                 Text("Seviye \(neighbor.level) · \(neighbor.done == 0 ? "bugün kuru" : "bugün suladı")")
-                    .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
             }
             if neighbor.done == 0 {
                 Button { nudged.insert(neighbor.id) } label: {
                     Text(nudged.contains(neighbor.id) ? "Dürtüldü" : "Dürt")
-                        .font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.teal)
+                        .font(Theme.text(.label, .semibold)).foregroundStyle(Theme.teal)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .overlay(Capsule().stroke(Theme.teal, lineWidth: 1.5))
                 }
@@ -117,7 +117,7 @@ struct CircleView: View {
                 .disabled(nudged.contains(neighbor.id))
             } else {
                 NavigationLink(value: neighbor) {
-                    Text("Ziyaret et").font(.system(size: 14, weight: .semibold))
+                    Text("Ziyaret et").font(Theme.text(.label, .semibold))
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(Theme.tealSoft, in: Capsule())
                 }
@@ -129,10 +129,10 @@ struct CircleView: View {
 
     private var locked: some View {
         VStack(spacing: 12) {
-            Image(systemName: "lock.fill").font(.system(size: 26)).foregroundStyle(Theme.pink)
+            Image(systemName: "lock.fill").font(Theme.text(.symbolXL)).foregroundStyle(Theme.pink)
             Text("Takımada bi'+ ile açılır").font(Theme.display(22)).multilineTextAlignment(.center)
             Text("Arkadaşlarının adalarını gez, ortak adanızı beraber büyütün.")
-                .font(.system(size: 14)).foregroundStyle(Theme.onTeal).multilineTextAlignment(.center)
+                .font(Theme.text(.label)).foregroundStyle(Theme.onTeal).multilineTextAlignment(.center)
             PrimaryButton(title: "bi'+ ile aç", kind: .pink) { showsPaywall = true }
         }
         .foregroundStyle(Color.white)
@@ -162,9 +162,9 @@ struct VisitView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline) {
                         Text("Bugün \(neighbor.done) / \(neighbor.total) bi' şey yaptı")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(Theme.text(.body, .semibold))
                         Spacer()
-                        Text("Detaylar ona özel").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                        Text("Detaylar ona özel").font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     }
                     HStack(spacing: 6) {
                         ForEach(0..<neighbor.total, id: \.self) { index in
@@ -179,7 +179,7 @@ struct VisitView: View {
                     }
                     Button { applauded = true } label: {
                         Text(applauded ? "Alkışlandı" : "Alkışla")
-                            .font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.teal)
+                            .font(Theme.text(.headline, .semibold)).foregroundStyle(Theme.teal)
                             .frame(maxWidth: .infinity, minHeight: 58)
                             .overlay(Capsule().stroke(Theme.teal, lineWidth: 1.5))
                     }
@@ -187,7 +187,7 @@ struct VisitView: View {
                     .disabled(applauded)
                 }
                 Text("Günde her adaya bi' damla bırakabilirsin. Mesaj ve yorum yok.")
-                    .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity).multilineTextAlignment(.center)
             }
             .padding(.horizontal, 24)
@@ -200,7 +200,7 @@ struct VisitView: View {
     }
 
     private func chip(_ text: String) -> some View {
-        Text(text).font(.system(size: 13, weight: .semibold))
+        Text(text).font(Theme.text(.footnote, .semibold))
             .padding(.horizontal, 12).frame(height: 30)
             .background(Color.white, in: Capsule())
     }

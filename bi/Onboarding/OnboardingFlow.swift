@@ -37,7 +37,7 @@ struct OnboardingFlow: View {
             HStack(spacing: 8) {
                 Button { step -= 1 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(Theme.text(.headline, .semibold))
                         .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Geri")
@@ -45,7 +45,7 @@ struct OnboardingFlow: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text(heading).font(Theme.display(32))
-                Text(explanation).font(.system(size: 15)).foregroundStyle(Theme.muted)
+                Text(explanation).font(Theme.text(.body)).foregroundStyle(Theme.muted)
             }
             // The inset keeps selection rings and strokes from being cut at the scroll edges.
             ScrollView {
@@ -56,7 +56,7 @@ struct OnboardingFlow: View {
             .scrollDismissesKeyboard(.interactively)
             VStack(spacing: 10) {
                 PrimaryButton(title: step == total ? "Başlayalım" : "Devam", isEnabled: canContinue) { step += 1 }
-                Text(footnote).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                Text(footnote).font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
             }
         }
@@ -148,9 +148,9 @@ struct OnboardingFlow: View {
                 }
                 Toggle(isOn: $calorieTracking) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Kalori takibi de olsun mu?").font(.system(size: 15, weight: .semibold))
+                        Text("Kalori takibi de olsun mu?").font(Theme.text(.body, .semibold))
                         Text("İsteğe bağlı. Kapalıyken hiçbir yerde kalori görmezsin.")
-                            .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                            .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     }
                 }
                 .tint(Theme.teal)
@@ -160,7 +160,7 @@ struct OnboardingFlow: View {
         case 5:
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Takma ad").font(.system(size: 15, weight: .semibold))
+                    Text("Takma ad").font(Theme.text(.body, .semibold))
                     TextField("örn. papatya", text: $nickname)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -171,7 +171,7 @@ struct OnboardingFlow: View {
                         .onChange(of: nickname) { _, value in nickname = String(value.prefix(24)) }
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Avatar rengin").font(.system(size: 15, weight: .semibold))
+                    Text("Avatar rengin").font(Theme.text(.body, .semibold))
                     HStack(spacing: 10) {
                         ForEach(Theme.avatars.indices, id: \.self) { index in
                             Button { avatar = index } label: {
@@ -185,7 +185,7 @@ struct OnboardingFlow: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Günde bi' kez hatırlatalım mı?").font(.system(size: 15, weight: .semibold))
+                    Text("Günde bi' kez hatırlatalım mı?").font(Theme.text(.body, .semibold))
                     HStack(spacing: 8) {
                         Pill(title: "09.00", isSelected: reminderHour == 9) { reminderHour = 9 }
                         Pill(title: "13.00", isSelected: reminderHour == 13) { reminderHour = 13 }
@@ -222,7 +222,7 @@ struct OnboardingFlow: View {
 
     private var calorieSetup: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Hedefin ne?").font(.system(size: 15, weight: .semibold))
+            Text("Hedefin ne?").font(Theme.text(.body, .semibold))
             HStack(spacing: 8) {
                 ForEach(WeightGoal.allCases) { option in
                     Pill(title: option.title, isSelected: weightGoal == option) { weightGoal = option }
@@ -233,7 +233,7 @@ struct OnboardingFlow: View {
                 numberField("Boy (cm)", text: $heightText)
                 numberField("Kilo (kg)", text: $weightText)
             }
-            Text("Günlük hareketin").font(.system(size: 15, weight: .semibold))
+            Text("Günlük hareketin").font(Theme.text(.body, .semibold))
             HStack(spacing: 8) {
                 ForEach(ActivityLevel.allCases) { option in
                     Pill(title: option.title, isSelected: activity == option) { activity = option }
@@ -241,16 +241,16 @@ struct OnboardingFlow: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 if let result = calorieResult {
-                    Text("Önerilen hedef: \(result.kcal) kcal").font(.system(size: 15, weight: .semibold))
+                    Text("Önerilen hedef: \(result.kcal) kcal").font(Theme.text(.body, .semibold))
                     if let note = result.note {
-                        Text(note).font(.system(size: 13)).foregroundStyle(Theme.ink)
+                        Text(note).font(Theme.text(.footnote)).foregroundStyle(Theme.ink)
                     }
                 } else {
                     Text("Üç alanı da doldurursan hedefini hesaplarız. Boş bırakıp sonra da belirleyebilirsin.")
-                        .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                        .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                 }
                 Text("Tahmini bir değerdir, tıbbi tavsiye değildir. Yaş, boy ve kilon kaydedilmez.")
-                    .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
             }
             .card(padding: 14, radius: 18)
         }
@@ -258,7 +258,7 @@ struct OnboardingFlow: View {
 
     private func numberField(_ label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.muted)
+            Text(label).font(Theme.text(.footnote, .medium)).foregroundStyle(Theme.muted)
             TextField("", text: text)
                 .keyboardType(.numberPad)
                 .padding(.horizontal, 12)
@@ -271,9 +271,9 @@ struct OnboardingFlow: View {
 
     private func summaryLine(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label).font(.system(size: 14)).foregroundStyle(Theme.muted)
+            Text(label).font(Theme.text(.label)).foregroundStyle(Theme.muted)
             Spacer()
-            Text(value).font(.system(size: 15, weight: .semibold)).multilineTextAlignment(.trailing)
+            Text(value).font(Theme.text(.body, .semibold)).multilineTextAlignment(.trailing)
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 48)
@@ -319,7 +319,7 @@ struct WelcomeView: View {
             VStack(spacing: 8) {
                 PrimaryButton(title: "Başla", kind: .pink, action: onStart)
                 Text("Takma adla katıl. Yüzünü göstermek zorunda değilsin.")
-                    .font(.system(size: 13)).foregroundStyle(Theme.onTeal)
+                    .font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -332,8 +332,8 @@ struct WelcomeView: View {
 
     private func bullet(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol).font(.system(size: 20)).foregroundStyle(Theme.pink).frame(width: 28)
-            Text(text).font(.system(size: 15))
+            Image(systemName: symbol).font(Theme.text(.title)).foregroundStyle(Theme.pink).frame(width: 28)
+            Text(text).font(Theme.text(.body))
         }
     }
 }

@@ -14,7 +14,7 @@ struct AdaView: View {
                     Text(model.premium ? "\(model.state.nickname) Adası" : "Adam").font(Theme.display(30))
                     Spacer()
                     Text(model.premium ? "bi'+" : "Ücretsiz")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(Theme.text(.footnote, .semibold))
                         .foregroundStyle(model.premium ? Color.white : Theme.ink)
                         .padding(.horizontal, 12).frame(height: 32)
                         .background(model.premium ? Theme.fuchsia : Theme.hairline, in: Capsule())
@@ -22,9 +22,9 @@ struct AdaView: View {
                 island
                 HStack(alignment: .firstTextBaseline) {
                     Text("Bugün \(model.doneToday) / \(model.state.habits.count)")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(Theme.text(.callout, .semibold))
                     Spacer()
-                    Text(hint).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    Text(hint).font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                 }
                 VStack(spacing: 8) {
                     ForEach(Array(model.state.habits.enumerated()), id: \.element.id) { index, habit in
@@ -32,7 +32,7 @@ struct AdaView: View {
                     }
                     Button { showsAddHabit = true } label: {
                         Text("+ Alışkanlık ekle")
-                            .font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.teal)
+                            .font(Theme.text(.label, .semibold)).foregroundStyle(Theme.teal)
                             .frame(maxWidth: .infinity, minHeight: 46)
                             .overlay(RoundedRectangle(cornerRadius: 16)
                                 .stroke(Theme.teal, style: StrokeStyle(lineWidth: 1.5, dash: [5])))
@@ -79,13 +79,13 @@ struct AdaView: View {
                 .padding(14)
             } else {
                 VStack(spacing: 10) {
-                    Image(systemName: "lock.fill").font(.system(size: 26)).foregroundStyle(Theme.pink)
+                    Image(systemName: "lock.fill").font(Theme.text(.symbolXL)).foregroundStyle(Theme.pink)
                     Text("Wellness adan bi'+ ile açılır").font(Theme.display(22)).multilineTextAlignment(.center)
                     Text("Bugüne kadar \(model.state.drops) damla biriktirdin.")
-                        .font(.system(size: 13)).foregroundStyle(Theme.onTeal)
+                        .font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal)
                     Button { showsPaywall = true } label: {
                         Text("bi'+ ile adamı aç")
-                            .font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
+                            .font(Theme.text(.body, .semibold)).foregroundStyle(Theme.ink)
                             .padding(.horizontal, 24).frame(height: 46)
                             .background(Theme.pink, in: Capsule())
                     }
@@ -101,7 +101,7 @@ struct AdaView: View {
     }
 
     private func chip(_ text: String) -> some View {
-        Text(text).font(.system(size: 13, weight: .semibold))
+        Text(text).font(Theme.text(.footnote, .semibold))
             .padding(.horizontal, 12).frame(height: 30)
             .background(Color.white, in: Capsule())
     }
@@ -111,11 +111,11 @@ struct AdaView: View {
         return Button { model.toggle(habit) } label: {
             HStack(spacing: 12) {
                 Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22)).foregroundStyle(done ? Theme.teal : Theme.line)
-                Text(habit.title).font(.system(size: 15, weight: done ? .semibold : .medium))
+                    .font(Theme.text(.symbol)).foregroundStyle(done ? Theme.teal : Theme.line)
+                Text(habit.title).font(Theme.text(.body, done ? .semibold : .medium))
                 Spacer(minLength: 0)
                 if model.premium, let reward {
-                    Text(reward).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    Text(reward).font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                 }
             }
             .padding(.horizontal, 16)
