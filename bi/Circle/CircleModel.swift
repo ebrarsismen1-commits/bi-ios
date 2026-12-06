@@ -5,6 +5,8 @@ import Observation
 protocol CircleBackend: AnyObject {
     /// Calls `onChange` with nil when the person is in no archipelago, and again on every change.
     func observe(today: String, onChange: @escaping (Archipelago?) -> Void)
+    /// Moves "today" on after midnight: what was sent and received starts again from nothing.
+    func changeDay(_ today: String)
     func publish(_ card: ProfileCard) async throws
     func create(name: String) async throws
     func join(code: String) async throws
@@ -58,6 +60,11 @@ final class CircleModel {
         backend.observe(today: today) { [weak self] archipelago in
             self?.status = archipelago.map(Status.member) ?? .none
         }
+    }
+
+    func changeDay(_ today: String) {
+        guard observing else { return }
+        backend?.changeDay(today)
     }
 
     func publish(_ card: ProfileCard) async {

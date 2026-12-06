@@ -24,7 +24,7 @@ struct FitnessView: View {
         .background(Theme.ground.ignoresSafeArea())
         .navigationTitle("Hareket")
         .sheet(isPresented: $showsAdd) { AddWorkoutView() }
-        .task { await model.steps.refresh() }
+        .task(id: model.todayKey) { await model.steps.refresh() }
     }
 
     /// Steps from Health. Until the person connects it, tapping the card asks.

@@ -34,6 +34,7 @@ final class AppModel {
         let remoteState = try? await remote?.load()
         state = remoteState ?? localState ?? UserState()
         isLoaded = true
+        todayKey = DayKey.today
         circle.start(today: todayKey)
         if state.onboarded { await circle.publish(ProfileCard(state: state, today: todayKey)) }
         // Keeps the schedule in step with the saved hour, e.g. after a reinstall. Never prompts.
@@ -43,6 +44,7 @@ final class AppModel {
     /// Saves the current state: at once on the device, shortly after to Firebase.
     func commit() {
         let snapshot = state
+        let day = todayKey
         pendingSave?.cancel()
         pendingSave = Task { [local, remote, circle] in
             try? await local.save(snapshot)
@@ -50,7 +52,7 @@ final class AppModel {
             guard !Task.isCancelled else { return }
             try? await remote?.save(snapshot)
             // Neighbors see only the nickname and counts, refreshed with every save.
-            if snapshot.onboarded { await circle.publish(ProfileCard(state: snapshot, today: DayKey.today)) }
+            if snapshot.onboarded { await circle.publish(ProfileCard(state: snapshot, today: day)) }
         }
     }
 
@@ -66,7 +68,23 @@ final class AppModel {
 
     // MARK: Today
 
-    var todayKey: String { DayKey.today }
+    /// The day the screens show. Moves on at midnight and when the app comes back to the front.
+    private(set) var todayKey = DayKey.today
+
+    /// Call when the day may have changed; does nothing if it has not.
+    func dayMayHaveChanged() async {
+        guard rollOver(to: DayKey.today) else { return }
+        if state.onboarded { await circle.publish(ProfileCard(state: state, today: todayKey)) }
+    }
+
+    /// Moves "today" to `key`. False when it already was that day.
+    @discardableResult
+    func rollOver(to key: String) -> Bool {
+        guard key != todayKey else { return false }
+        todayKey = key
+        circle.changeDay(key)
+        return true
+    }
 
     var today: DayLog {
         get { state.log(on: todayKey) }

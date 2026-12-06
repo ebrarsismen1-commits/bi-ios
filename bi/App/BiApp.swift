@@ -18,6 +18,7 @@ struct BiApp: App {
 /// Loading, then onboarding until it is finished, then the tabs.
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -35,5 +36,12 @@ struct RootView: View {
             }
         }
         .tint(Theme.teal)
+        // A day that ends while the app is open, or while it waits in the background.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+            Task { await model.dayMayHaveChanged() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model.dayMayHaveChanged() } }
+        }
     }
 }

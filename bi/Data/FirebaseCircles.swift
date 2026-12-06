@@ -42,14 +42,31 @@ final class FirebaseCircles: CircleBackend {
             membershipListener = db.document("memberships/\(uid)").addSnapshotListener { [weak self] snapshot, _ in
                 self?.follow(circleId: snapshot?.get("circleId") as? String)
             }
-            let interactions = db.collection("interactions")
-            interactionListeners = [
-                interactions.whereField("from", isEqualTo: uid).whereField("day", isEqualTo: today)
-                    .addSnapshotListener { [weak self] snapshot, _ in self?.sentChanged(snapshot?.documents ?? []) },
-                interactions.whereField("to", isEqualTo: uid).whereField("day", isEqualTo: today)
-                    .addSnapshotListener { [weak self] snapshot, _ in self?.receivedChanged(snapshot?.documents ?? []) },
-            ]
+            listenToInteractions()
         }
+    }
+
+    func changeDay(_ today: String) {
+        guard today != self.today else { return }
+        self.today = today
+        sent = [:]
+        received = [:]
+        listenToInteractions()
+        emit()
+    }
+
+    /// Today's interactions, sent and received. Replaces the listeners of an earlier day.
+    private func listenToInteractions() {
+        interactionListeners.forEach { $0.remove() }
+        interactionListeners = []
+        guard let uid else { return }
+        let interactions = db.collection("interactions")
+        interactionListeners = [
+            interactions.whereField("from", isEqualTo: uid).whereField("day", isEqualTo: today)
+                .addSnapshotListener { [weak self] snapshot, _ in self?.sentChanged(snapshot?.documents ?? []) },
+            interactions.whereField("to", isEqualTo: uid).whereField("day", isEqualTo: today)
+                .addSnapshotListener { [weak self] snapshot, _ in self?.receivedChanged(snapshot?.documents ?? []) },
+        ]
     }
 
     private func follow(circleId: String?) {
