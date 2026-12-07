@@ -159,4 +159,27 @@ struct StepCounterTests {
         #expect(StepCounter.format(8432) == "8.432")
         #expect(StepCounter.format(950) == "950")
     }
+
+    @Test func theMealSheetOpensOnTheMealOfTheHour() {
+        #expect(MealKind.likely(atHour: 8) == .kahvalti)
+        #expect(MealKind.likely(atHour: 13) == .ogle)
+        #expect(MealKind.likely(atHour: 16) == .ara)
+        #expect(MealKind.likely(atHour: 20) == .aksam)
+        #expect(MealKind.likely(atHour: 1) == .ara)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        let evening = calendar.date(from: DateComponents(year: 2026, month: 12, day: 7, hour: 19, minute: 30))!
+        #expect(MealKind.likely(at: evening, calendar: calendar) == .aksam)
+    }
+
+    @Test func foodsFitForTheMealComeFirstAndNoneIsLost() {
+        for kind in MealKind.allCases {
+            let foods = Catalog.foods(for: kind)
+            #expect(Set(foods) == Set(Catalog.foods))
+            #expect(foods.count == Catalog.foods.count)
+        }
+        #expect(Catalog.foods(for: .kahvalti).first?.name == "Menemen")
+        #expect(Catalog.foods(for: .aksam).first?.name == "Mercimek çorbası")
+        #expect(Catalog.foods(for: .ara).first?.name == "Yoğurt")
+    }
 }

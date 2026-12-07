@@ -16,6 +16,20 @@ nonisolated enum MealKind: String, Codable, CaseIterable, Identifiable, Sendable
         case .ara: "Ara öğün"
         }
     }
+
+    /// The meal a person is most likely logging at this hour of the day.
+    static func likely(atHour hour: Int) -> MealKind {
+        switch hour {
+        case 5..<11: .kahvalti
+        case 11..<16: .ogle
+        case 18..<23: .aksam
+        default: .ara
+        }
+    }
+
+    static func likely(at date: Date, calendar: Calendar = .current) -> MealKind {
+        likely(atHour: calendar.component(.hour, from: date))
+    }
 }
 
 nonisolated struct Meal: Codable, Identifiable, Equatable, Sendable {
@@ -193,6 +207,21 @@ nonisolated extension Catalog {
         Food(name: "Ceviz", portion: "1 avuç (~30 g)", kcal: 190),
         Food(name: "Türk kahvesi (şekersiz)", portion: "1 fincan", kcal: 5),
     ]
+
+    /// Every food, with the ones people usually have at this meal first.
+    static func foods(for kind: MealKind) -> [Food] {
+        let usual: Set<String> = switch kind {
+        case .kahvalti:
+            ["Menemen", "Haşlanmış yumurta", "Tam buğday ekmeği", "Simit", "Beyaz peynir", "Zeytin", "Yulaf"]
+        case .ogle, .aksam:
+            ["Mercimek çorbası", "Izgara tavuk", "Izgara köfte", "Pilav", "Bulgur pilavı", "Tam buğday makarna",
+             "Zeytinyağlı fasulye", "Kuru fasulye", "Nohut yemeği", "Mevsim salata", "Domates salatalık", "Cacık",
+             "Ayran"]
+        case .ara:
+            ["Yoğurt", "Elma", "Muz", "Ceviz", "Türk kahvesi (şekersiz)", "Ayran"]
+        }
+        return foods.filter { usual.contains($0.name) } + foods.filter { !usual.contains($0.name) }
+    }
 
     static let sessions = [
         // A longer out-breath calms without holding the breath, which is safer for beginners.

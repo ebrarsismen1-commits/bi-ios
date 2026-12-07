@@ -4,7 +4,8 @@ import SwiftUI
 /// Meals, water and, when the person turned it on, calories for today.
 struct NutritionView: View {
     @Environment(AppModel.self) private var model
-    @State private var showsAdd = false
+    /// The meal sheet; a nil kind lets it pick one by the time of day.
+    @State private var adding: AddingMeal?
     @State private var showsTarget = false
     @State private var targetText = ""
     @State private var targetRefused = false
@@ -21,7 +22,7 @@ struct NutritionView: View {
                 Text("1 bardak ≈ 200 ml. Sıcakta, hareketli günlerde ya da emzirirken daha fazlası gerekebilir. Kalp ya da böbrek rahatsızlığın varsa hekiminin önerisine uy.")
                     .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                PrimaryButton(title: "Öğün ekle", kind: .fuchsia) { showsAdd = true }
+                PrimaryButton(title: "Öğün ekle", kind: .fuchsia) { adding = AddingMeal(kind: nil) }
                 if tracksCalories {
                     Text("Kalori değerleri yaklaşık tahminlerdir. Her gün aynı olmak zorunda değil; haftanın geneline bak.")
                         .multilineTextAlignment(.center)
@@ -35,7 +36,7 @@ struct NutritionView: View {
         .foregroundStyle(Theme.ink)
         .background(Theme.ground.ignoresSafeArea())
         .navigationTitle("Beslenme")
-        .sheet(isPresented: $showsAdd) { AddMealView() }
+        .sheet(item: $adding) { AddMealView(kind: $0.kind) }
         .alert("Günlük kalori hedefi", isPresented: $showsTarget) {
             TextField("örn. 1900", text: $targetText).keyboardType(.numberPad)
             // Text that is not a number is refused, never read as "no goal".
@@ -98,6 +99,13 @@ struct NutritionView: View {
                             Text("\(items.reduce(0) { $0 + ($1.kcal ?? 0) }) kcal")
                                 .font(Theme.text(.body, .semibold))
                         }
+                        Button { adding = AddingMeal(kind: kind) } label: {
+                            Image(systemName: "plus.circle.fill").font(Theme.text(.title))
+                                .foregroundStyle(Theme.fuchsia).frame(width: 44, height: 44)
+                        }
+                        // A full-size tap target that does not make the row taller.
+                        .padding(.vertical, -10)
+                        .accessibilityLabel("\(kind.title) ekle")
                     }
                     if items.isEmpty {
                         Text("Henüz eklenmedi").font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
@@ -154,12 +162,18 @@ struct NutritionView: View {
     }
 }
 
+/// Which meal the add sheet opens on.
+private struct AddingMeal: Identifiable {
+    let id = UUID()
+    let kind: MealKind?
+}
+
 /// The sheet for logging a meal: pick from common foods or type one in.
 struct AddMealView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
-    @State private var kind: MealKind = .kahvalti
+    @State private var kind: MealKind
     @State private var query = ""
     @State private var selected: Set<Food> = []
     @State private var customName = ""
@@ -177,9 +191,14 @@ struct AddMealView: View {
 
     private var tracksCalories: Bool { model.state.calorieTracking }
 
+    /// Opens on the given meal, or on the one that fits the time of day.
+    init(kind: MealKind? = nil) {
+        _kind = State(initialValue: kind ?? MealKind.likely(at: .now))
+    }
+
     private var foods: [Food] {
         let text = query.trimmingCharacters(in: .whitespaces)
-        guard !text.isEmpty else { return Catalog.foods }
+        guard !text.isEmpty else { return Catalog.foods(for: kind) }
         return Catalog.foods.filter { $0.name.localizedCaseInsensitiveContains(text) }
     }
 
