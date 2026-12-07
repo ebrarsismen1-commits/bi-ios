@@ -81,6 +81,42 @@ nonisolated enum Mood: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// Hours slept last night, as the check-in offers them: 5 means "5 or less", 9 "9 or more".
+nonisolated enum SleepHours {
+    static let choices = [5, 6, 7, 8, 9]
+
+    static func title(_ hours: Int) -> String {
+        switch hours {
+        case ...5: "≤5 sa"
+        case 9...: "9+ sa"
+        default: "\(hours) sa"
+        }
+    }
+}
+
+/// A three-step answer for energy and stress in the daily check-in.
+nonisolated enum Level: Int, Codable, CaseIterable, Identifiable, Sendable {
+    case low = 1, middle = 2, high = 3
+
+    var id: Int { rawValue }
+
+    var energyTitle: String {
+        switch self {
+        case .low: "Düşük"
+        case .middle: "Orta"
+        case .high: "Yüksek"
+        }
+    }
+
+    var stressTitle: String {
+        switch self {
+        case .low: "Az"
+        case .middle: "Biraz"
+        case .high: "Çok"
+        }
+    }
+}
+
 nonisolated struct Habit: Codable, Identifiable, Hashable, Sendable {
     var id: String
     var title: String
@@ -96,6 +132,10 @@ nonisolated struct DayLog: Codable, Equatable, Sendable {
     var workouts: [Workout] = []
     /// Glasses of water.
     var water = 0
+    /// Hours slept the night before, see `SleepHours`.
+    var sleepHours: Int?
+    var energy: Level?
+    var stress: Level?
 
     var kcalEaten: Int { meals.reduce(0) { $0 + ($1.kcal ?? 0) } }
     var kcalBurned: Int { workouts.reduce(0) { $0 + $1.kcal } }
@@ -112,6 +152,27 @@ extension DayLog {
         meals = try values.decodeIfPresent([Meal].self, forKey: .meals) ?? []
         workouts = try values.decodeIfPresent([Workout].self, forKey: .workouts) ?? []
         water = try values.decodeIfPresent(Int.self, forKey: .water) ?? 0
+        sleepHours = try values.decodeIfPresent(Int.self, forKey: .sleepHours)
+        energy = try values.decodeIfPresent(Level.self, forKey: .energy)
+        stress = try values.decodeIfPresent(Level.self, forKey: .stress)
+    }
+}
+
+extension DayLog {
+    /// Glasses of water that complete the "su" habit.
+    nonisolated static let waterGoal = 8
+    /// Minutes of walking or running that complete the "yuru" habit.
+    nonisolated static let walkGoal = 20
+
+    /// Ticks "8 bardak su" and "20 dakika yürü" once the logs show them done, if the person has
+    /// those habits. Never unticks: a habit ticked by hand stays ticked.
+    nonisolated func tickingMetHabits(_ habits: [Habit]) -> DayLog {
+        var log = self
+        let ids = Set(habits.map(\.id))
+        let walked = workouts.filter { $0.kind == .yuruyus || $0.kind == .kosu }.reduce(0) { $0 + $1.minutes }
+        if ids.contains("su"), water >= Self.waterGoal, !done.contains("su") { log.done.append("su") }
+        if ids.contains("yuru"), walked >= Self.walkGoal, !done.contains("yuru") { log.done.append("yuru") }
+        return log
     }
 }
 

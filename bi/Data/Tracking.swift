@@ -206,19 +206,40 @@ nonisolated extension Catalog {
         Food(name: "Muz", portion: "1 orta boy", kcal: 100),
         Food(name: "Ceviz", portion: "1 avuç (~30 g)", kcal: 190),
         Food(name: "Türk kahvesi (şekersiz)", portion: "1 fincan", kcal: 5),
+        Food(name: "Çay (şekersiz)", portion: "1 ince belli bardak", kcal: 2),
+        Food(name: "Çay (1 küp şeker)", portion: "1 ince belli bardak", kcal: 20),
+        Food(name: "Bal", portion: "1 tatlı kaşığı", kcal: 30),
+        Food(name: "Kaşar peyniri", portion: "1 dilim (25 g)", kcal: 95),
+        Food(name: "Sucuklu yumurta", portion: "2 yumurta, 4 dilim sucuk", kcal: 330),
+        Food(name: "Poğaça", portion: "1 adet", kcal: 280),
+        Food(name: "Peynirli börek", portion: "1 dilim (~100 g)", kcal: 300),
+        Food(name: "Kaşarlı tost", portion: "1 adet", kcal: 350),
+        Food(name: "Ezogelin çorbası", portion: "1 kase (~250 ml)", kcal: 170),
+        Food(name: "Tavuk döner dürüm", portion: "1 adet", kcal: 550),
+        Food(name: "Lahmacun", portion: "1 adet", kcal: 300),
+        Food(name: "Mantı", portion: "1 porsiyon, yoğurtlu", kcal: 450),
+        Food(name: "Karnıyarık", portion: "1 porsiyon", kcal: 320),
+        Food(name: "Fırın balık", portion: "150 g", kcal: 230),
+        Food(name: "Sütlaç", portion: "1 kase", kcal: 260),
+        Food(name: "Kuru kayısı", portion: "4 adet", kcal: 70),
+        Food(name: "Leblebi", portion: "1 avuç (~30 g)", kcal: 110),
+        Food(name: "Mandalina", portion: "2 adet", kcal: 70),
     ]
 
     /// Every food, with the ones people usually have at this meal first.
     static func foods(for kind: MealKind) -> [Food] {
         let usual: Set<String> = switch kind {
         case .kahvalti:
-            ["Menemen", "Haşlanmış yumurta", "Tam buğday ekmeği", "Simit", "Beyaz peynir", "Zeytin", "Yulaf"]
+            ["Menemen", "Haşlanmış yumurta", "Tam buğday ekmeği", "Simit", "Beyaz peynir", "Zeytin", "Yulaf",
+             "Çay (şekersiz)", "Çay (1 küp şeker)", "Bal", "Kaşar peyniri", "Sucuklu yumurta", "Poğaça",
+             "Peynirli börek", "Kaşarlı tost"]
         case .ogle, .aksam:
             ["Mercimek çorbası", "Izgara tavuk", "Izgara köfte", "Pilav", "Bulgur pilavı", "Tam buğday makarna",
              "Zeytinyağlı fasulye", "Kuru fasulye", "Nohut yemeği", "Mevsim salata", "Domates salatalık", "Cacık",
-             "Ayran"]
+             "Ayran", "Ezogelin çorbası", "Tavuk döner dürüm", "Lahmacun", "Mantı", "Karnıyarık", "Fırın balık"]
         case .ara:
-            ["Yoğurt", "Elma", "Muz", "Ceviz", "Türk kahvesi (şekersiz)", "Ayran"]
+            ["Yoğurt", "Elma", "Muz", "Ceviz", "Türk kahvesi (şekersiz)", "Ayran", "Çay (şekersiz)",
+             "Kuru kayısı", "Leblebi", "Mandalina", "Sütlaç"]
         }
         return foods.filter { usual.contains($0.name) } + foods.filter { !usual.contains($0.name) }
     }
@@ -258,7 +279,7 @@ nonisolated extension Catalog {
                 SessionStep(text: "Sağ kulağını sağ omzuna yaklaştır", seconds: 30, detail: "Omzunu kaldırma, zorlama."),
                 SessionStep(text: "Şimdi sol tarafa", seconds: 30, detail: "Başını geriye atma."),
                 SessionStep(text: "Omuzlarını geriye doğru çevir", seconds: 30, detail: "Yavaş ve geniş daireler."),
-                SessionStep(text: "Ayakta, dizlerini bükerek öne sarkı", seconds: 40,
+                SessionStep(text: "Ayakta, dizlerini bükerek öne sark", seconds: 40,
                             detail: "Başın ve kolların serbest. Belin ağrırsa dizlerini daha çok bük."),
                 SessionStep(text: "Omur omur yavaşça doğrul", seconds: 20, detail: "Başını en son kaldır."),
                 SessionStep(text: "Sırtüstü uzan, dizlerini göğsüne çek", seconds: 40, detail: "Belin yere yaslı, nefesin rahat."),

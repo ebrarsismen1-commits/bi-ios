@@ -27,6 +27,10 @@ struct TodayView: View {
                             }
                         }
                     }
+                    checkIn
+                    if let insight = WeekSummary.sleepAndMood(model.state, today: model.todayKey) {
+                        insightCard(insight)
+                    }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Günlük").font(Theme.text(.body, .semibold))
                         TextField("Bugünden bi' cümle yaz…", text: $note, axis: .vertical)
@@ -77,6 +81,53 @@ struct TodayView: View {
         .sheet(isPresented: $showsPaywall) {
             PaywallView(onClose: { showsPaywall = false }, onUnlocked: { showsPaywall = false })
         }
+    }
+
+    /// Sleep, energy and stress: one tap each, tapped again to clear.
+    private var checkIn: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            checkInRow("Dün gece kaç saat uyudun?") {
+                ForEach(SleepHours.choices, id: \.self) { hours in
+                    Pill(title: SleepHours.title(hours), isSelected: model.today.sleepHours == hours) {
+                        model.setSleep(hours)
+                    }
+                }
+            }
+            checkInRow("Enerjin") {
+                ForEach(Level.allCases) { level in
+                    Pill(title: level.energyTitle, isSelected: model.today.energy == level) { model.setEnergy(level) }
+                }
+            }
+            checkInRow("Stresin") {
+                ForEach(Level.allCases) { level in
+                    Pill(title: level.stressTitle, isSelected: model.today.stress == level) { model.setStress(level) }
+                }
+            }
+        }
+        .card(padding: 14, radius: 18)
+    }
+
+    private func checkInRow(_ title: String, @ViewBuilder pills: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(Theme.text(.label, .semibold))
+            HStack(spacing: 6) { pills() }
+        }
+    }
+
+    private func insightCard(_ text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "moon.stars.fill")
+                .font(Theme.text(.title))
+                .foregroundStyle(Theme.teal)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Senin kayıtlarından").font(Theme.text(.label, .semibold)).foregroundStyle(Theme.muted)
+                Text(text).font(Theme.text(.callout)).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background(Theme.tealSoft, in: RoundedRectangle(cornerRadius: 18))
     }
 
     private var nutritionLine: String {

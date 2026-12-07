@@ -158,6 +158,22 @@ struct ProfileView: View {
                 stat("\(total)", "bi' şey")
                 stat(moods.isEmpty ? "–" : (common?.title ?? "–"), "en sık ruh hali")
             }
+            let summary = WeekSummary.make(model.state, today: model.todayKey)
+            if !summary.rows.isEmpty {
+                VStack(spacing: 8) {
+                    ForEach(summary.rows, id: \.title) { row in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(row.title).font(Theme.text(.label))
+                            Spacer()
+                            Text(row.value).font(Theme.text(.label, .semibold))
+                            if let previous = row.previous {
+                                Text("geçen hafta \(previous)").font(Theme.text(.caption)).foregroundStyle(Theme.muted)
+                            }
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+            }
             ShareLink(item: "bi' ile bu hafta \(active) gün aktiftim ve \(total) bi' şey yaptım.") {
                 Text("Haftamı paylaş").font(Theme.text(.label, .semibold)).foregroundStyle(Theme.teal)
                     .frame(maxWidth: .infinity, minHeight: 44)

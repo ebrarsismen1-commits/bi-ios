@@ -190,12 +190,30 @@ final class AppModel {
     func setWater(_ glasses: Int) {
         var log = today
         log.water = min(max(glasses, 0), 20)
-        today = log
+        today = log.tickingMetHabits(state.habits)
     }
 
     func addWorkout(_ workout: Workout) {
         var log = today
         log.workouts.append(workout)
+        today = log.tickingMetHabits(state.habits)
+    }
+
+    func setSleep(_ hours: Int?) {
+        var log = today
+        log.sleepHours = log.sleepHours == hours ? nil : hours
+        today = log
+    }
+
+    func setEnergy(_ level: Level) {
+        var log = today
+        log.energy = log.energy == level ? nil : level
+        today = log
+    }
+
+    func setStress(_ level: Level) {
+        var log = today
+        log.stress = log.stress == level ? nil : level
         today = log
     }
 
