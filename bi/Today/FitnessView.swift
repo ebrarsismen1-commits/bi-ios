@@ -4,6 +4,7 @@ import SwiftUI
 struct FitnessView: View {
     @Environment(AppModel.self) private var model
     @State private var showsAdd = false
+    @State private var showsRoute = false
 
     var body: some View {
         ScrollView {
@@ -13,9 +14,10 @@ struct FitnessView: View {
                     stat("Aktif süre", "\(model.today.activeMinutes) dk", "bugün")
                     stat("Yakılan", "\(model.today.kcalBurned)", "kcal, tahmini")
                 }
+                routeCard
                 week
                 workouts
-                PrimaryButton(title: "Antrenman ekle", kind: .fuchsia) { showsAdd = true }
+                PrimaryButton(title: "Elle antrenman ekle", kind: .pink) { showsAdd = true }
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
@@ -24,6 +26,7 @@ struct FitnessView: View {
         .background(Theme.ground.ignoresSafeArea())
         .navigationTitle("Hareket")
         .sheet(isPresented: $showsAdd) { AddWorkoutView() }
+        .fullScreenCover(isPresented: $showsRoute) { RouteWorkoutView() }
         .task(id: model.todayKey) { await model.steps.refresh() }
     }
 
@@ -51,6 +54,31 @@ struct FitnessView: View {
             Text(note).font(Theme.text(.caption)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
         }
         .card(padding: 12, radius: 18)
+    }
+
+    /// Opens the GPS recording.
+    private var routeCard: some View {
+        Button { showsRoute = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "location.north.line.fill")
+                    .font(Theme.text(.title))
+                    .foregroundStyle(Theme.fuchsia)
+                    .frame(width: 52, height: 52)
+                    .background(Color.white, in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Rotayla kaydet").font(Theme.text(.headline, .semibold))
+                    Text("Yürüyüş, koşu, bisiklet, kürek, doğa yürüyüşü")
+                        .font(Theme.text(.footnote)).opacity(0.9)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(Theme.text(.label, .semibold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(Color.white)
+            .padding(16)
+            .background(Theme.teal, in: RoundedRectangle(cornerRadius: 22))
+        }
+        .buttonStyle(.plain)
     }
 
     private var week: some View {
@@ -89,7 +117,8 @@ struct FitnessView: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(workout.kind.title).font(Theme.text(.body, .semibold))
-                        Text("\(workout.minutes) dakika · \(workout.tempo.title.lowercased()) tempo")
+                        Text(workout.meters.map { "\(RouteFormat.distance(Double($0))) · \(workout.minutes) dakika" }
+                             ?? "\(workout.minutes) dakika · \(workout.tempo.title.lowercased()) tempo")
                             .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
                     }
                     Spacer()

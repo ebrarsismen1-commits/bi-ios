@@ -56,8 +56,8 @@ struct TodayView: View {
                     }
                     Text("Bugün için bi' seans").font(Theme.text(.body, .semibold))
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                        ForEach(Array(Catalog.sessions.enumerated()), id: \.element.id) { index, item in
-                            sessionCard(item, isFree: index == 0)
+                        ForEach(Catalog.featured) { item in
+                            sessionCard(item, isFree: item.isFree)
                         }
                     }
                 }

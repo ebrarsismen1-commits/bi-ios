@@ -31,8 +31,56 @@ struct SessionView: View {
 
     private var beforeStart: Bool { elapsed == 0 && !isRunning }
 
+    /// The moving figure of a movement step; before the start, the first step's.
+    private var figure: String? {
+        if beforeStart { return (session.intro + session.steps).first?.figure }
+        return isFinished ? nil : current?.step.figure
+    }
+
+    private var stepLeft: Int { session.secondsLeftInStep(at: elapsed) }
+
+    /// How far into the current step, 0 to 1, for the ring around the figure.
+    private var stepProgress: Double {
+        guard !beforeStart, !isFinished, let seconds = current?.step.seconds, seconds > 0 else { return 0 }
+        return 1 - Double(stepLeft) / Double(seconds)
+    }
+
+    private var cue: String? {
+        if isFinished { return nil }
+        if beforeStart { return startNote }
+        let next = session.hasMovement ? session.next(at: elapsed).map { "Sıradaki: \($0.text)" } : nil
+        let lines = [current?.step.detail, next].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
     private var startNote: String {
         [GuidedSession.safetyNote, session.note].compactMap { $0 }.joined(separator: "\n\n")
+    }
+
+    /// A movement step: the figure moves to the rhythm, the ring fills as the step runs out.
+    private func movement(_ symbol: String) -> some View {
+        VStack(spacing: 10) {
+            ZStack {
+                Circle().fill(Theme.tealDark).frame(width: 240, height: 240)
+                Circle()
+                    .trim(from: 0, to: stepProgress)
+                    .stroke(Theme.pink, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .frame(width: 222, height: 222)
+                    .animation(reduceMotion ? nil : .linear(duration: 1), value: elapsed)
+                Image(systemName: symbol)
+                    .font(Theme.display(96))
+                    .foregroundStyle(Color.white)
+                    .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.bounce, options: .repeat(.periodic(delay: 0.6)), isActive: isRunning && !reduceMotion)
+            }
+            Text(beforeStart ? "Toplam \(session.minutes) dakika" : "\(stepLeft) sn · toplam \(remaining) kaldı")
+                .font(Theme.text(.callout, .semibold))
+                .foregroundStyle(Theme.onTeal)
+                .monospacedDigit()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(beforeStart ? "Toplam \(session.minutes) dakika" : "Bu adımda \(stepLeft) saniye, toplam \(remaining) kaldı")
     }
 
     var body: some View {
@@ -50,24 +98,28 @@ struct SessionView: View {
                 .accessibilityLabel("Kapat")
             }
             Spacer(minLength: 0)
-            ZStack {
-                Circle().fill(Theme.tealDark).frame(width: 240, height: 240)
-                Circle().fill(Theme.pink)
-                    .frame(width: 200, height: 200)
-                    .scaleEffect(circleScale)
-                    .animation(.easeInOut(duration: Double(current?.step.seconds ?? 4)), value: current?.index)
-                    .animation(.easeInOut(duration: 0.6), value: isRunning)
-                Text(remaining).font(Theme.display(34)).foregroundStyle(Theme.ink).monospacedDigit()
+            if let figure {
+                movement(figure)
+            } else {
+                ZStack {
+                    Circle().fill(Theme.tealDark).frame(width: 240, height: 240)
+                    Circle().fill(Theme.pink)
+                        .frame(width: 200, height: 200)
+                        .scaleEffect(circleScale)
+                        .animation(.easeInOut(duration: Double(current?.step.seconds ?? 4)), value: current?.index)
+                        .animation(.easeInOut(duration: 0.6), value: isRunning)
+                    Text(remaining).font(Theme.display(34)).foregroundStyle(Theme.ink).monospacedDigit()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Kalan süre \(remaining)")
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Kalan süre \(remaining)")
             VStack(spacing: 8) {
                 Text(isFinished ? "Bitti. İstersen birkaç nefes daha burada kal." : (current?.step.text ?? ""))
                     .font(Theme.text(.title, .semibold))
                     .multilineTextAlignment(.center)
                     .frame(minHeight: 56)
                     .accessibilityAddTraits(.updatesFrequently)
-                if !isFinished, let cue = beforeStart ? startNote : current?.step.detail {
+                if let cue {
                     Text(cue)
                         .font(Theme.text(.footnote))
                         .foregroundStyle(Theme.onTeal)

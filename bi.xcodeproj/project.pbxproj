@@ -278,6 +278,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "bi' öğününün fotoğrafını çekip yiyecekleri ve yaklaşık kalorilerini tahmin etmek için kamerayı kullanır. Fotoğrafı saklamaz.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "bi' bugünkü adım sayını Hareket ekranında göstermek için Sağlık'tan okur. Hiçbir şey yazmaz, adımlarını kaydetmez.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "bi' rotayla kaydettiğin yürüyüş, koşu, bisiklet ve kürek antrenmanlarında mesafeni ölçmek ve rotanı haritada çizmek için konumunu kullanır. Rotan telefonda kalır; yalnız mesafe ve süre kaydedilir.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -311,6 +312,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "bi' öğününün fotoğrafını çekip yiyecekleri ve yaklaşık kalorilerini tahmin etmek için kamerayı kullanır. Fotoğrafı saklamaz.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "bi' bugünkü adım sayını Hareket ekranında göstermek için Sağlık'tan okur. Hiçbir şey yazmaz, adımlarını kaydetmez.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "bi' rotayla kaydettiğin yürüyüş, koşu, bisiklet ve kürek antrenmanlarında mesafeni ölçmek ve rotanı haritada çizmek için konumunu kullanır. Rotan telefonda kalır; yalnız mesafe ve süre kaydedilir.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

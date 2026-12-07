@@ -70,7 +70,7 @@ nonisolated enum Tempo: String, Codable, CaseIterable, Identifiable, Sendable {
 }
 
 nonisolated enum WorkoutKind: String, Codable, CaseIterable, Identifiable, Sendable {
-    case yuruyus, kosu, pilates, yoga, agirlik, dans
+    case yuruyus, kosu, pilates, yoga, agirlik, dans, bisiklet, kurek, doga
 
     var id: String { rawValue }
 
@@ -82,6 +82,9 @@ nonisolated enum WorkoutKind: String, Codable, CaseIterable, Identifiable, Senda
         case .yoga: "Yoga"
         case .agirlik: "Ağırlık"
         case .dans: "Dans"
+        case .bisiklet: "Bisiklet"
+        case .kurek: "Kürek"
+        case .doga: "Doğa yürüyüşü"
         }
     }
 
@@ -94,6 +97,36 @@ nonisolated enum WorkoutKind: String, Codable, CaseIterable, Identifiable, Senda
         case .yoga: 3
         case .agirlik: 6
         case .dans: 6
+        case .bisiklet: 7
+        case .kurek: 7
+        case .doga: 6
+        }
+    }
+
+    /// The kinds done outdoors, which can be recorded with GPS.
+    static let outdoor: [WorkoutKind] = [.yuruyus, .kosu, .bisiklet, .kurek, .doga]
+
+    var symbol: String {
+        switch self {
+        case .yuruyus: "figure.walk"
+        case .kosu: "figure.run"
+        case .bisiklet: "figure.outdoor.cycle"
+        case .kurek: "figure.rower"
+        case .doga: "figure.hiking"
+        case .pilates: "figure.pilates"
+        case .yoga: "figure.yoga"
+        case .agirlik: "dumbbell.fill"
+        case .dans: "figure.dance"
+        }
+    }
+
+    /// Faster than this between two GPS fixes is a jump in the signal, not movement (m/s).
+    var maxSpeed: Double {
+        switch self {
+        case .bisiklet: 25
+        case .kosu: 9
+        case .kurek: 8
+        default: 5
         }
     }
 
@@ -108,6 +141,8 @@ nonisolated struct Workout: Codable, Identifiable, Equatable, Sendable {
     var minutes: Int
     var tempo: Tempo
     var kcal: Int
+    /// Distance from a GPS recording; nil for workouts logged by hand.
+    var meters: Int? = nil
 }
 
 /// Which way the breath goes during a step; the circle grows and shrinks with it.
@@ -130,6 +165,35 @@ nonisolated struct SessionStep: Hashable, Sendable {
     var phase: BreathPhase = .still
     /// A short cue shown under the step, such as how to keep the back safe.
     var detail: String? = nil
+    /// The SF Symbol of a movement step, shown moving instead of the breathing circle.
+    var figure: String? = nil
+}
+
+/// The groups of the session library.
+nonisolated enum SessionCategory: String, CaseIterable, Identifiable, Sendable {
+    case meditasyon, nefes, esneme, guc, kardiyo
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .meditasyon: "Meditasyon"
+        case .nefes: "Nefes"
+        case .esneme: "Esneme"
+        case .guc: "Güç"
+        case .kardiyo: "Kardiyo"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .meditasyon: "figure.mind.and.body"
+        case .nefes: "wind"
+        case .esneme: "figure.flexibility"
+        case .guc: "figure.strengthtraining.functional"
+        case .kardiyo: "figure.mixed.cardio"
+        }
+    }
 }
 
 /// A guided session: `intro` plays once, then `steps` repeat until `totalSeconds` have passed.
@@ -145,9 +209,13 @@ nonisolated struct GuidedSession: Identifiable, Hashable, Sendable {
     let habitID: String?
     /// Shown before the session starts, beside the general safety note.
     let note: String?
+    let category: SessionCategory
+    /// Open without bi'+.
+    let isFree: Bool
 
     init(id: String, title: String, subtitle: String, intro: [SessionStep] = [], steps: [SessionStep],
-         totalSeconds: Int? = nil, habitID: String? = nil, note: String? = nil) {
+         totalSeconds: Int? = nil, habitID: String? = nil, note: String? = nil,
+         category: SessionCategory, isFree: Bool = false) {
         self.id = id
         self.title = title
         self.subtitle = subtitle
@@ -156,6 +224,39 @@ nonisolated struct GuidedSession: Identifiable, Hashable, Sendable {
         self.totalSeconds = totalSeconds ?? (intro + steps).reduce(0) { $0 + $1.seconds }
         self.habitID = habitID
         self.note = note
+        self.category = category
+        self.isFree = isFree
+    }
+
+    /// Length rounded to whole minutes, for the library.
+    var minutes: Int { max(Int((Double(totalSeconds) / 60).rounded()), 1) }
+
+    /// Whether any step shows a moving figure rather than the breathing circle.
+    var hasMovement: Bool { (intro + steps).contains { $0.figure != nil } }
+
+    /// Seconds left in the step being played `elapsed` seconds in, on the same timeline as
+    /// `step(at:)`: the intro once, then the steps on repeat.
+    func secondsLeftInStep(at elapsed: Int) -> Int {
+        var position = max(elapsed, 0)
+        for item in intro {
+            if position < item.seconds { return item.seconds - position }
+            position -= item.seconds
+        }
+        let cycle = steps.reduce(0) { $0 + $1.seconds }
+        guard cycle > 0 else { return 0 }
+        position %= cycle
+        for item in steps {
+            if position < item.seconds { return item.seconds - position }
+            position -= item.seconds
+        }
+        return 0
+    }
+
+    /// The step after the one being played, nil at the end.
+    func next(at elapsed: Int) -> SessionStep? {
+        let following = elapsed + secondsLeftInStep(at: elapsed)
+        guard following < totalSeconds else { return nil }
+        return step(at: following)?.step
     }
 
     /// The step being played `elapsed` seconds in, numbered across the intro and the steps.
@@ -244,7 +345,7 @@ nonisolated extension Catalog {
         return foods.filter { usual.contains($0.name) } + foods.filter { !usual.contains($0.name) }
     }
 
-    static let sessions = [
+    static let sessions: [GuidedSession] = [
         // A longer out-breath calms without holding the breath, which is safer for beginners.
         GuidedSession(
             id: "nefes", title: "3 dakika nefes", subtitle: "Zihin · uzun nefes ver",
@@ -252,7 +353,7 @@ nonisolated extension Catalog {
                 SessionStep(text: "Burnundan yavaşça nefes al", seconds: 4, phase: .inhale),
                 SessionStep(text: "Yavaşça ver, acele etme", seconds: 6, phase: .exhale),
             ],
-            totalSeconds: 180, habitID: "nefes"
+            totalSeconds: 180, habitID: "nefes", category: .nefes, isFree: true
         ),
         GuidedSession(
             id: "sabah", title: "Sabah açılışı", subtitle: "Hareket · 4 dakika",
@@ -270,7 +371,8 @@ nonisolated extension Catalog {
                 SessionStep(text: "Kalçanı iki yöne çevir", seconds: 30, detail: "Yavaş ve küçük daireler."),
                 SessionStep(text: "Bileklerini ve ayak bileklerini çevir", seconds: 30),
                 SessionStep(text: "Dik dur, üç derin nefes al", seconds: 30),
-            ]
+            ],
+            category: .esneme
         ),
         GuidedSession(
             id: "esneme", title: "Akşam esnemesi", subtitle: "Hareket · 5 dakika",
@@ -288,7 +390,8 @@ nonisolated extension Catalog {
                 SessionStep(text: "Kollarını yana aç, sadece nefes al", seconds: 30),
             ],
             habitID: "esne",
-            note: "Hamileysen, yakın zamanda ameliyat olduysan ya da belin veya boynun ağrıyorsa önce doktoruna danış. Hamilelikte sırtüstü adımları yan yatarak yap."
+            note: "Hamileysen, yakın zamanda ameliyat olduysan ya da belin veya boynun ağrıyorsa önce doktoruna danış. Hamilelikte sırtüstü adımları yan yatarak yap.",
+            category: .esneme
         ),
         GuidedSession(
             id: "uyku", title: "Uyku öncesi nefes", subtitle: "Zihin · 4 dakika",
@@ -297,7 +400,189 @@ nonisolated extension Catalog {
                 SessionStep(text: "Burnundan nefes al", seconds: 4, phase: .inhale),
                 SessionStep(text: "Çok yavaş ver", seconds: 8, phase: .exhale),
             ],
-            totalSeconds: 260, habitID: "nefes"
+            totalSeconds: 260, habitID: "nefes", category: .nefes
+        ),
+    ] + meditations + breaths + stretches + strength + cardio
+
+    /// The four sessions "Bugün" suggests.
+    static let featured = ["nefes", "sabah", "esneme", "uyku"].compactMap { id in sessions.first { $0.id == id } }
+
+    private static func move(_ text: String, _ seconds: Int, _ figure: String, _ detail: String? = nil) -> SessionStep {
+        SessionStep(text: text, seconds: seconds, detail: detail, figure: figure)
+    }
+
+    private static func rest(_ seconds: Int = 20) -> SessionStep {
+        SessionStep(text: "Dinlen, nefesini düzenle", seconds: seconds, detail: "Su içebilirsin.", figure: "figure.cooldown")
+    }
+
+    private static func still(_ text: String, _ seconds: Int, _ detail: String? = nil) -> SessionStep {
+        SessionStep(text: text, seconds: seconds, detail: detail)
+    }
+
+    private static let moveNote = "Ağrı hissedersen o hareketi atla. Kalp, tansiyon ya da eklem rahatsızlığın varsa, hamileysen önce doktoruna danış."
+
+    // MARK: Meditation
+
+    static let meditations: [GuidedSession] = [
+        GuidedSession(
+            id: "simdi", title: "Şimdiye dön", subtitle: "Meditasyon · 4 dakika",
+            steps: [
+                still("Rahat otur, ayaklarını yere bas", 30, "Gözlerin açık kalabilir."),
+                still("Etrafında gördüğün 5 şeyi fark et", 45, "Renklerine, biçimlerine bak; adlarını içinden söyle."),
+                still("Dokunabildiğin 4 şeyi fark et", 40, "Kıyafetinin dokusu, sandalyenin sertliği…"),
+                still("Duyduğun 3 sesi fark et", 40, "Uzaktaki ve yakındaki sesler."),
+                still("Kokusunu alabildiğin 2 şeyi fark et", 30, "Bulamazsan sevdiğin bir kokuyu düşün."),
+                still("Ağzındaki 1 tadı fark et", 25),
+                still("Bir nefes al ve şimdiye dön", 30, "Kendine teşekkür et."),
+            ],
+            habitID: "nefes", category: .meditasyon, isFree: true
+        ),
+        GuidedSession(
+            id: "beden", title: "Beden taraması", subtitle: "Meditasyon · 6 dakika",
+            steps: [
+                still("Uzan ya da rahat otur, gözlerini kapat", 30, "Nefesini değiştirmeye çalışma."),
+                still("Dikkatini ayaklarına götür", 40, "Sıcaklık, ağırlık, karıncalanma… ne varsa."),
+                still("Baldırların ve dizlerin", 40, "Gergin bir yer varsa nefes verirken bırak."),
+                still("Kalçan ve belin", 40),
+                still("Karnın, nefesle inip kalkıyor", 45, "Sadece izle."),
+                still("Göğsün ve omuzların", 40, "Omuzlarını kulaklarından uzaklaştır."),
+                still("Kolların ve ellerin", 40),
+                still("Boynun ve yüzün, çenen gevşek", 40, "Alnını, göz çevreni yumuşat."),
+                still("Bütün bedenini birden hisset", 45, "Hazır olunca gözlerini yavaşça aç."),
+            ],
+            habitID: "nefes", category: .meditasyon
+        ),
+        GuidedSession(
+            id: "sefkat", title: "Kendine şefkat", subtitle: "Meditasyon · 4 dakika",
+            steps: [
+                still("Bir elini göğsüne koy", 30, "Elinin sıcaklığını hisset."),
+                still("Bugün seni zorlayan bir anı düşün", 40, "Çok ağır olmayan bir şey seç."),
+                still("İçinden söyle: \"Bu an zor.\"", 35),
+                still("\"Zorlanmak insana dair, yalnız değilim.\"", 40),
+                still("\"Kendime nazik olabilirim.\"", 40),
+                still("Bir arkadaşına ne derdin? Kendine söyle", 45),
+                still("Nefesini izle ve elini bırak", 30),
+            ],
+            habitID: "nefes", category: .meditasyon
+        ),
+        GuidedSession(
+            id: "odak", title: "Nefesi say", subtitle: "Meditasyon · 5 dakika",
+            intro: [still("Dik ve rahat otur, gözlerini kapat", 20, "Aklın dağılınca kızma, yeniden başla.")],
+            steps: [
+                SessionStep(text: "Nefes al", seconds: 4, phase: .inhale),
+                SessionStep(text: "Verirken içinden say: bir… iki…", seconds: 6, phase: .exhale,
+                            detail: "Ona varınca yeniden birden başla."),
+            ],
+            totalSeconds: 300, habitID: "nefes", category: .meditasyon
+        ),
+    ]
+
+    // MARK: Breath
+
+    static let breaths: [GuidedSession] = [
+        GuidedSession(
+            id: "bir-dakika", title: "1 dakikada sakinleş", subtitle: "Nefes · 1 dakika",
+            steps: [
+                SessionStep(text: "Burnundan nefes al", seconds: 4, phase: .inhale),
+                SessionStep(text: "Ağzından yavaşça ver", seconds: 6, phase: .exhale),
+            ],
+            totalSeconds: 60, habitID: "nefes", category: .nefes, isFree: true
+        ),
+    ]
+
+    // MARK: Stretching
+
+    static let stretches: [GuidedSession] = [
+        GuidedSession(
+            id: "masa", title: "Masa başı molası", subtitle: "Esneme · 4 dakika",
+            steps: [
+                move("Otur, sırtın dik, omuzlarını geriye çevir", 30, "figure.arms.open", "Yavaş ve geniş daireler."),
+                move("Başını yavaşça sağa, sonra sola eğ", 40, "figure.flexibility", "Omuzların aşağıda, zorlama."),
+                move("Ellerini kenetle, kollarını öne uzat", 30, "figure.arms.open", "Sırtın hafifçe yuvarlansın."),
+                move("Bileklerini iki yöne çevir", 25, "figure.cooldown"),
+                move("Oturarak gövdeni sağa çevir", 30, "figure.flexibility", "Kalçan yerinde, belini zorlamadan."),
+                move("Şimdi sola çevir", 30, "figure.flexibility"),
+                move("Ayağa kalk, kollarını yukarı uzat", 30, "figure.stand", "Parmak uçlarına kadar uzan."),
+                move("Ekrandan uzağa bak, üç derin nefes al", 25, "figure.mind.and.body", "Gözlerin dinlensin."),
+            ],
+            habitID: "esne", note: moveNote, category: .esneme, isFree: true
+        ),
+    ]
+
+    // MARK: Strength
+
+    static let strength: [GuidedSession] = [
+        GuidedSession(
+            id: "guc", title: "Başlangıç gücü", subtitle: "Güç · 6 dakika",
+            steps: [
+                move("Yerinde yürüyerek ısın", 40, "figure.walk", "Kollarını da salla."),
+                move("Duvar şınavı", 40, "figure.strengthtraining.functional",
+                     "Ellerin omuz hizasında duvarda, vücudun düz bir çizgi."),
+                rest(),
+                move("Sandalyeye otur, kalk", 40, "figure.cross.training",
+                     "Dizlerin ayak uçlarınla aynı yöne baksın, ağırlığın topuklarında."),
+                rest(),
+                move("Köprü: sırtüstü, kalçanı kaldır ve indir", 40, "figure.core.training",
+                     "Ayakların yerde, belini aşırı kavislendirme."),
+                rest(),
+                move("Kuş-köpek: emeklerken karşı kol ve bacağı uzat", 40, "figure.pilates",
+                     "Belin düz, yavaş yavaş; her tekrarda taraf değiştir."),
+                rest(),
+                move("Dizler yerde dirsek plankı", 30, "figure.core.training",
+                     "Karnını hafifçe içeri çek, nefesini tutma."),
+                move("Esne ve nefesini sakinleştir", 40, "figure.cooldown"),
+            ],
+            note: moveNote, category: .guc, isFree: true
+        ),
+        GuidedSession(
+            id: "govde", title: "Karın ve sırt", subtitle: "Güç · 5 dakika",
+            steps: [
+                move("Sırtüstü uzan, dizlerin bükülü, nefes al", 30, "figure.mind.and.body", "Belin yere yaslı."),
+                move("Ölü böcek: karşı kol ve bacağı uzat", 40, "figure.core.training",
+                     "Belin yerden kalkmasın; küçük hareketler yeterli."),
+                rest(),
+                move("Köprü", 40, "figure.core.training", "Kalçanı sıkarak kaldır, yavaşça indir."),
+                rest(),
+                move("Sağ yana dizler yerde yan plank", 25, "figure.core.training", "Dirseğin omzunun altında."),
+                move("Sol yana dizler yerde yan plank", 25, "figure.core.training"),
+                rest(),
+                move("Kuş-köpek", 40, "figure.pilates", "Her tekrarda taraf değiştir."),
+                move("Çocuk pozunda dinlen", 40, "figure.cooldown", "Alnın yere ya da yastığa."),
+            ],
+            note: moveNote, category: .guc
+        ),
+    ]
+
+    // MARK: Cardio
+
+    static let cardio: [GuidedSession] = [
+        GuidedSession(
+            id: "kardiyo", title: "Zıplamadan kardiyo", subtitle: "Kardiyo · 6 dakika",
+            steps: [
+                move("Yerinde yürü, kollarını salla", 40, "figure.walk", "Yavaş başla."),
+                move("Dizleri yukarı kaldırarak yürü", 40, "figure.step.training", "Zıplamadan, kendi temponda."),
+                move("Yana adım at, kollarını aç-kapa", 40, "figure.mixed.cardio", "Zıplamalı açma-kapamanın sessiz hâli."),
+                rest(),
+                move("Boks: havaya yumruk at", 40, "figure.boxing", "Dizlerin yumuşak, karnın sıkı."),
+                move("Topukları geriye kaldırarak yürü", 40, "figure.highintensity.intervaltraining"),
+                move("Yana adım at, kollarını aç-kapa", 40, "figure.mixed.cardio"),
+                rest(),
+                move("Yavaşla, yerinde yürü", 30, "figure.walk"),
+                move("Derin nefesle soğu", 30, "figure.cooldown"),
+            ],
+            note: moveNote, category: .kardiyo, isFree: true
+        ),
+        GuidedSession(
+            id: "enerji", title: "Enerji molası", subtitle: "Kardiyo · 3 dakika",
+            steps: [
+                move("Yerinde canlı yürü", 30, "figure.walk"),
+                move("Boks: havaya yumruk at", 30, "figure.boxing"),
+                move("Dizleri yukarı kaldırarak yürü", 30, "figure.step.training"),
+                move("Yana adım at, kollarını aç-kapa", 30, "figure.mixed.cardio"),
+                move("Kollarını yukarı uzat, derin nefes al", 30, "figure.arms.open"),
+                move("Yavaşla, soğu", 30, "figure.cooldown"),
+            ],
+            note: moveNote, category: .kardiyo
         ),
     ]
 }

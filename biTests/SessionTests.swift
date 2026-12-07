@@ -1,4 +1,5 @@
 import Testing
+import UIKit
 @testable import bi
 
 struct SessionTests {
@@ -46,5 +47,52 @@ struct SessionTests {
         model.state.habits = []
         model.finish(try #require(Catalog.sessions.first { $0.id == "esneme" }))
         #expect(model.today.done == ["nefes"])
+    }
+
+    @Test func everySessionHasAUniqueID() {
+        #expect(Set(Catalog.sessions.map(\.id)).count == Catalog.sessions.count)
+    }
+
+    @Test func everyGroupHasAFreeSessionToTry() {
+        for category in SessionCategory.allCases {
+            #expect(Catalog.sessions.contains { $0.category == category && $0.isFree }, "\(category) has nothing free")
+        }
+    }
+
+    @Test func everyFigureAndGroupSymbolExists() {
+        let figures = Catalog.sessions.flatMap { $0.intro + $0.steps }.compactMap(\.figure)
+        for name in Set(figures + SessionCategory.allCases.map(\.symbol)) {
+            #expect(UIImage(systemName: name) != nil, "\(name) is not an SF Symbol")
+        }
+    }
+
+    @Test func movementSessionsCarryASafetyNote() {
+        for session in Catalog.sessions where session.category == .guc || session.category == .kardiyo {
+            #expect(session.note != nil, "\(session.id) has no note")
+            #expect(session.hasMovement)
+        }
+    }
+
+    @Test func theStepCountdownAndTheNextStepFollowTheTimeline() throws {
+        let strength = try #require(Catalog.sessions.first { $0.id == "guc" })
+        let first = strength.steps[0].seconds
+        #expect(strength.secondsLeftInStep(at: 0) == first)
+        #expect(strength.secondsLeftInStep(at: first - 1) == 1)
+        #expect(strength.next(at: 0)?.text == strength.steps[1].text)
+        #expect(strength.next(at: strength.totalSeconds - 1) == nil)
+        // On a repeating breath, the countdown starts again every cycle.
+        let breath = try #require(Catalog.sessions.first { $0.id == "nefes" })
+        #expect(breath.secondsLeftInStep(at: 11) == 3)
+    }
+
+    @Test func todaySuggestsTheFourFirstSessions() {
+        #expect(Catalog.featured.map(\.id) == ["nefes", "sabah", "esneme", "uyku"])
+        #expect(Catalog.featured.filter(\.isFree).map(\.id) == ["nefes"])
+    }
+
+    @Test func theSubtitleSaysTheRealLength() {
+        for session in Catalog.sessions where session.subtitle.contains("dakika") {
+            #expect(session.subtitle.hasSuffix("\(session.minutes) dakika"), "\(session.id): \(session.subtitle)")
+        }
     }
 }
