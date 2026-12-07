@@ -182,4 +182,11 @@ struct StepCounterTests {
         #expect(Catalog.foods(for: .aksam).first?.name == "Mercimek çorbası")
         #expect(Catalog.foods(for: .ara).first?.name == "Yoğurt")
     }
+
+    @Test func aDebugBuildNeverReachesTheLiveProject() {
+        #expect(FirebaseTarget.choose(isDebug: true, arguments: [], hasConfigFile: true) == .none)
+        #expect(FirebaseTarget.choose(isDebug: true, arguments: ["-firebaseEmulators"], hasConfigFile: true) == .emulators)
+        #expect(FirebaseTarget.choose(isDebug: false, arguments: [], hasConfigFile: true) == .live)
+        #expect(FirebaseTarget.choose(isDebug: false, arguments: ["-firebaseEmulators"], hasConfigFile: false) == .none)
+    }
 }
