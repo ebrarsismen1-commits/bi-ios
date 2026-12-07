@@ -11,6 +11,7 @@ struct SessionView: View {
 
     @State private var elapsed = 0
     @State private var isRunning = false
+    @State private var audio = SessionAudio()
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var isFinished: Bool { elapsed >= session.totalSeconds }
@@ -57,6 +58,14 @@ struct SessionView: View {
         [GuidedSession.safetyNote, session.note].compactMap { $0 }.joined(separator: "\n\n")
     }
 
+    private func toggle(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(Theme.text(.body, .bold))
+                .frame(width: 44, height: 44).background(Theme.tealDark, in: Circle())
+        }
+        .accessibilityLabel(label)
+    }
+
     /// A movement step: the figure moves to the rhythm, the ring fills as the step runs out.
     private func movement(_ symbol: String) -> some View {
         VStack(spacing: 10) {
@@ -91,6 +100,18 @@ struct SessionView: View {
                     Text(session.subtitle).font(Theme.text(.footnote)).foregroundStyle(Theme.onTeal)
                 }
                 Spacer()
+                HStack(spacing: 8) {
+                    toggle(audio.musicOn ? "music.note" : "speaker.slash.fill",
+                           label: audio.musicOn ? "Müziği kapat" : "Müziği aç") {
+                        audio.setMusic(!audio.musicOn, playing: isRunning)
+                    }
+                    if SessionSound.hasVoice(session) {
+                        toggle(audio.voiceOn ? "person.wave.2.fill" : "person.slash.fill",
+                               label: audio.voiceOn ? "Sesli yönlendirmeyi kapat" : "Sesli yönlendirmeyi aç") {
+                            audio.setVoice(!audio.voiceOn)
+                        }
+                    }
+                }
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").font(Theme.text(.body, .bold))
                         .frame(width: 44, height: 44).background(Theme.tealDark, in: Circle())
@@ -143,13 +164,29 @@ struct SessionView: View {
         // Light status bar on teal; every color here is fixed, so nothing else changes.
         .preferredColorScheme(.dark)
         .sensoryFeedback(.impact(weight: .light), trigger: current?.index)
-        .onChange(of: current?.index) { _, _ in
-            guard isRunning, let text = current?.step.text else { return }
-            AccessibilityNotification.Announcement(text).post()
+        .onChange(of: current?.index) { _, index in
+            guard isRunning, let index, let text = current?.step.text else { return }
+            audio.stepChanged(to: index)
+            // The recorded voice already says the step; VoiceOver users without it still hear it.
+            if !(audio.voiceOn && SessionSound.hasVoice(session)) {
+                AccessibilityNotification.Announcement(text).post()
+            }
+        }
+        .onAppear { audio.prepare(session) }
+        .onChange(of: isRunning) { _, running in
+            if running {
+                audio.play()
+                if let index = current?.index { audio.stepChanged(to: index) }
+            } else {
+                audio.pause()
+            }
         }
         // Eyes can stay closed: the screen does not lock while the session runs.
         .onChange(of: isRunning) { _, running in UIApplication.shared.isIdleTimerDisabled = running }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            audio.stop()
+        }
         .onReceive(timer) { _ in
             guard isRunning else { return }
             if elapsed < session.totalSeconds { elapsed += 1 }

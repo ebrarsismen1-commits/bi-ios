@@ -95,4 +95,28 @@ struct SessionTests {
             #expect(session.subtitle.hasSuffix("\(session.minutes) dakika"), "\(session.id): \(session.subtitle)")
         }
     }
+
+    @Test func everySessionHasItsMusicInTheApp() {
+        for session in Catalog.sessions {
+            #expect(SessionSound.url(SessionSound.music(for: session), ext: "m4a") != nil, "\(session.id) has no music")
+        }
+    }
+
+    @Test func everyMeditationStepIsSpoken() {
+        for session in Catalog.sessions where session.category == .meditasyon {
+            for index in 0..<(session.intro.count + session.steps.count) {
+                let name = SessionSound.voiceName(session: session.id, index: index)
+                #expect(SessionSound.url(name, ext: "mp3") != nil, "\(name).mp3 is missing")
+            }
+            #expect(SessionSound.hasVoice(session))
+        }
+        // Movement sessions have music only.
+        #expect(!SessionSound.hasVoice(Catalog.sessions.first { $0.id == "guc" }!))
+    }
+
+    @Test func theSoundButtonsHaveTheirSymbols() {
+        for name in ["music.note", "speaker.slash.fill", "person.wave.2.fill", "person.slash.fill"] {
+            #expect(UIImage(systemName: name) != nil, "\(name)")
+        }
+    }
 }
