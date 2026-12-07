@@ -198,6 +198,9 @@ nonisolated struct UserState: Codable, Equatable, Sendable {
     var days: [String: DayLog] = [:]
     /// When the person agreed that meal photos and chat messages are sent to Gemini.
     var assistantConsent: Date?
+    /// When the person gave explicit consent (KVKK art. 6 and 9) to processing their health
+    /// records and sending them to Google's servers abroad. Nil: nothing is recorded yet.
+    var healthConsent: Date?
     /// When this copy was last changed, so the newer of the device and server copies wins.
     var modified: Date?
 

@@ -28,6 +28,9 @@ struct RootView: View {
                     .preferredColorScheme(.light)
             } else if !model.state.onboarded {
                 OnboardingFlow()
+            } else if model.needsHealthConsent {
+                HealthConsentView { model.giveHealthConsent() }
+                    .preferredColorScheme(.light)
             } else {
                 TabView {
                     AdaView().tabItem { Label("Ada", systemImage: "leaf.fill") }

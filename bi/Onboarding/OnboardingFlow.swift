@@ -5,6 +5,8 @@ struct OnboardingFlow: View {
     @Environment(AppModel.self) private var model
 
     @State private var step = 0
+    /// Set on the consent screen after the welcome; saved with everything else at the end.
+    @State private var consentDate: Date?
     @State private var goals: Set<String> = []
     @State private var areas: Set<Area> = []
     @State private var habitIDs: Set<String> = []
@@ -22,12 +24,20 @@ struct OnboardingFlow: View {
     @State private var avatar = 0
     @State private var reminderHour: Int? = 9
 
+    @State private var showsConsent = false
+
     private let total = 6
 
     var body: some View {
         Group {
             switch step {
-            case 0: WelcomeView { step = 1 }
+            case 0 where showsConsent:
+                HealthConsentView(onBack: { showsConsent = false }) {
+                    consentDate = .now
+                    showsConsent = false
+                    step = 1
+                }
+            case 0: WelcomeView { if consentDate == nil { showsConsent = true } else { step = 1 } }
             case 7: PaywallView(onClose: finish, onUnlocked: finish)
             default: setupStep
             }
@@ -35,7 +45,7 @@ struct OnboardingFlow: View {
         .animation(.default, value: step)
         // The welcome and bi'+ steps are teal from edge to edge: a light status bar reads there.
         // Every color on them is fixed, so the scheme changes nothing else.
-        .preferredColorScheme(step == 0 || step == 7 ? .dark : .light)
+        .preferredColorScheme((step == 0 && !showsConsent) || step == 7 ? .dark : .light)
     }
 
     private var setupStep: some View {
@@ -319,6 +329,7 @@ struct OnboardingFlow: View {
             model.state.weightGoal = result.goal
         }
         model.setReminder(hour: reminderHour)
+        model.state.healthConsent = consentDate
         model.state.onboarded = true
         model.commit()
     }

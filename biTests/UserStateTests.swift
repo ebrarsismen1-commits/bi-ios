@@ -190,3 +190,22 @@ struct StepCounterTests {
         #expect(FirebaseTarget.choose(isDebug: false, arguments: ["-firebaseEmulators"], hasConfigFile: false) == .none)
     }
 }
+
+@MainActor
+struct HealthConsentTests {
+    @Test func savedStateFromBeforeTheConsentStepLoadsWithoutConsent() throws {
+        let old = #"{"nickname":"Ece","avatar":0,"goals":[],"areas":[],"habits":[],"pace":"dengeli","calorieTracking":false,"cycleTracking":false,"onboarded":true,"days":{}}"#
+        let state = try JSONDecoder().decode(UserState.self, from: Data(old.utf8))
+        #expect(state.healthConsent == nil)
+    }
+
+    @Test func someoneOnboardedWithoutConsentIsAskedOnceAndThenNotAgain() {
+        let model = AppModel(remote: nil)
+        #expect(!model.needsHealthConsent)
+        model.state.onboarded = true
+        #expect(model.needsHealthConsent)
+        model.giveHealthConsent()
+        #expect(model.state.healthConsent != nil)
+        #expect(!model.needsHealthConsent)
+    }
+}

@@ -40,6 +40,14 @@ final class AppModel {
         commit()
     }
 
+    /// Someone who finished onboarding before the consent step existed is asked once before the tabs.
+    var needsHealthConsent: Bool { state.onboarded && state.healthConsent == nil }
+
+    func giveHealthConsent() {
+        state.healthConsent = .now
+        commit()
+    }
+
     // MARK: Loading and saving
 
     func load() async {
