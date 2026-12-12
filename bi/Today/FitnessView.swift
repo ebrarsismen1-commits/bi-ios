@@ -14,6 +14,7 @@ struct FitnessView: View {
                     stat("Aktif süre", "\(model.today.activeMinutes) dk", "bugün")
                     stat("Yakılan", "\(model.today.kcalBurned)", "kcal, tahmini")
                 }
+                AppleHealthCard(steps: model.steps)
                 routeCard
                 week
                 workouts
@@ -30,20 +31,20 @@ struct FitnessView: View {
         .task(id: model.todayKey) { await model.steps.refresh() }
     }
 
-    /// Steps from Health. Until the person connects it, tapping the card asks.
+    /// Steps from Apple Health. Until the person connects it, tapping the card asks.
     @ViewBuilder private var stepsStat: some View {
         let steps = model.steps
         switch steps.access {
         case .unavailable:
-            stat("Adım", "–", "Sağlık yok")
+            stat("Adım", "–", "Apple Sağlık yok")
         case .notAsked:
             Button { Task { await steps.connect() } } label: {
-                stat("Adım", "–", "Sağlık'a bağla")
+                stat("Adım", "–", "Apple Sağlık'a bağla")
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Sağlık'tan adım sayını okumak için izin ister")
+            .accessibilityHint("Apple Sağlık'tan adım sayını okumak için izin ister")
         case .asked:
-            stat("Adım", steps.today.map(StepCounter.format) ?? "–", "Sağlık'tan")
+            stat("Adım", steps.today.map(StepCounter.format) ?? "–", "Apple Sağlık'tan")
         }
     }
 

@@ -90,6 +90,7 @@ struct ProfileView: View {
                 .tint(Theme.teal)
                 .padding(.horizontal, 12)
                 .card(padding: 4)
+                AppleHealthCard(steps: model.steps)
                 Link("Gizlilik politikası", destination: Legal.privacy)
                     .font(Theme.text(.label, .medium))
                     .foregroundStyle(Theme.teal)

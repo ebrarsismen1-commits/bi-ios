@@ -54,6 +54,15 @@ final class StepCounter {
         DateInterval(start: calendar.startOfDay(for: now), end: now)
     }
 
+    /// The one line under the Apple Health card's title: where the connection stands.
+    static func statusLine(_ access: Access, steps: Int?) -> String {
+        switch access {
+        case .unavailable: "Bu cihazda Apple Sağlık yok."
+        case .notAsked: "Bağlı değil. Bağlarsan bugünkü adımların burada görünür."
+        case .asked: steps.map { "Bağlı · bugün \(format($0)) adım" } ?? "Bağlı"
+        }
+    }
+
     /// "8.432": grouped the Turkish way.
     static func format(_ steps: Int) -> String {
         steps.formatted(.number.grouping(.automatic).locale(Locale(identifier: "tr_TR")))

@@ -160,6 +160,13 @@ struct StepCounterTests {
         #expect(StepCounter.format(950) == "950")
     }
 
+    @Test func theHealthCardSaysWhereTheConnectionStands() {
+        #expect(StepCounter.statusLine(.unavailable, steps: nil) == "Bu cihazda Apple Sağlık yok.")
+        #expect(StepCounter.statusLine(.notAsked, steps: nil).hasPrefix("Bağlı değil"))
+        #expect(StepCounter.statusLine(.asked, steps: nil) == "Bağlı")
+        #expect(StepCounter.statusLine(.asked, steps: 8432) == "Bağlı · bugün 8.432 adım")
+    }
+
     @Test func theMealSheetOpensOnTheMealOfTheHour() {
         #expect(MealKind.likely(atHour: 8) == .kahvalti)
         #expect(MealKind.likely(atHour: 13) == .ogle)
